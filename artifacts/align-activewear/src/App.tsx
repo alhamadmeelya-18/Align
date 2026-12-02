@@ -1,0 +1,399 @@
+import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ErrorBoundary } from '@/components/error-boundary';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
+  Heart, Menu, Minus, Moon, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, Sun,
+  X, Play, Volume2, VolumeX, Send, Trash2, Truck,
+} from 'lucide-react';
+import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
+
+type Product = {
+  id: string; slug: string; name: string; ar: string; description: string; arDescription: string;
+  price: number; category: 'women' | 'men' | 'unisex'; colors: string[]; sizes: string[];
+  image: string; flag?: 'NEW' | 'BESTSELLER'; fabric: string; care: string;
+};
+type Line = { productId: string; size: string; color: string; quantity: number };
+const palette = [
+  { name: 'Midnight Navy', ar: 'كحلي منتصف الليل', hex: '#14243D', key: 'navy' },
+  { name: 'Baby Blue', ar: 'أزرق سماوي', hex: '#BFDDF2', key: 'blue' },
+  { name: 'Deep Burgundy', ar: 'عنابي داكن', hex: '#702638', key: 'burgundy' },
+];
+const products: Product[] = [
+  { id: 'p1', slug: 'sculpt-legging', name: 'The Sculpt Legging', ar: 'ليغينغ سكلبت', description: 'A high-rise, body-contouring legging with a smoothing waistband and a silhouette that moves with you.', arDescription: 'ليغينغ بخصر مرتفع وقصة منحوتة مع حزام ناعم يتحرك معك.', price: 48, category: 'women', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL'], image: '/images/women-editorial.jpg', flag: 'BESTSELLER', fabric: 'Buttery-soft 4-way stretch · 78% nylon, 22% elastane', care: 'Cold wash with like colours. Air dry.' },
+  { id: 'p2', slug: 'sculpt-bra', name: 'The Sculpt Bra', ar: 'حمالة سكلبت', description: 'Soft, considered support with a flattering neckline. Made for training days and the hours after.', arDescription: 'دعم ناعم ومدروس بياقة جذابة، لأيام التمرين وما بعدها.', price: 32, category: 'women', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL'], image: '/images/women-editorial.jpg', flag: 'BESTSELLER', fabric: 'Peached performance knit · 78% nylon, 22% elastane', care: 'Cold wash inside out. Air dry.' },
+  { id: 'p3', slug: 'contour-jacket', name: 'The Contour Jacket', ar: 'جاكيت كونتور', description: 'A fitted zip-through layer with waist-defining seams and a clean, sculpted shape.', arDescription: 'طبقة بسحاب كامل وخطوط تحدد الخصر بقصة أنيقة ومنحوتة.', price: 65, category: 'women', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL'], image: '/images/women-editorial.jpg', flag: 'NEW', fabric: 'Lightweight stretch interlock · 74% nylon, 26% elastane', care: 'Machine wash cold. Zip before washing.' },
+  { id: 'p4', slug: 'second-skin-tee', name: 'The Second Skin Tee', ar: 'تيشيرت سكند سكن', description: 'A buttery-soft, fitted short sleeve that hugs comfortably and layers beautifully.', arDescription: 'تيشيرت ناعم بقصة قريبة من الجسم، مريح وسهل التنسيق.', price: 35, category: 'women', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL'], image: '/images/women-editorial.jpg', fabric: 'Modal performance jersey · 88% modal, 12% elastane', care: 'Cold wash. Lay flat to dry.' },
+  { id: 'p5', slug: 'sculpt-flare', name: 'The Sculpt Flare', ar: 'بنطال سكلبت فلير', description: 'High-waisted and fitted through the leg, with a fluid flare that lengthens the line.', arDescription: 'قصة عالية الخصر ومحددة حتى الركبة مع اتساع انسيابي أنيق.', price: 55, category: 'women', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL'], image: '/images/women-editorial.jpg', flag: 'NEW', fabric: 'Sculpting 4-way stretch · 78% nylon, 22% elastane', care: 'Cold wash inside out. Air dry.' },
+  { id: 'p6', slug: 'form-jumpsuit', name: 'The Form Jumpsuit', ar: 'جمبسوت فورم', description: 'A streamlined, full-length one-piece with thoughtful contouring and effortless comfort.', arDescription: 'قطعة واحدة كاملة بقصة انسيابية وتفاصيل منحوتة وراحة مطلقة.', price: 75, category: 'women', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL'], image: '/images/women-editorial.jpg', flag: 'NEW', fabric: 'Premium sculpt knit · 78% nylon, 22% elastane', care: 'Cold wash. Air dry.' },
+  { id: 'p7', slug: 'form-tee', name: 'The Form Tee', ar: 'تيشيرت فورم', description: 'A refined athletic tee shaped through the shoulders, chest and torso without restricting movement.', arDescription: 'تيشيرت رياضي أنيق يبرز الأكتاف والصدر مع حرية الحركة.', price: 35, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', flag: 'BESTSELLER', fabric: 'Breathable performance jersey · 88% recycled polyester, 12% elastane', care: 'Cold wash with like colours.' },
+  { id: 'p8', slug: 'second-skin-long-sleeve', name: 'The Second Skin Long Sleeve', ar: 'تيشيرت سكند سكن بأكمام طويلة', description: 'Close-fitting performance with breathable stretch for warm-ups, cool-downs and everything between.', arDescription: 'أداء مرن وقريب من الجسم للتمارين والإطلالات اليومية.', price: 45, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', flag: 'NEW', fabric: 'Lightweight stretch jersey · 88% recycled polyester, 12% elastane', care: 'Cold wash. Air dry.' },
+  { id: 'p9', slug: 'motion-short', name: 'The Motion Short', ar: 'شورت موشن', description: 'Tailored athletic shorts with a considered fit and unrestricted movement, from studio to street.', arDescription: 'شورت رياضي بقصة مدروسة وحرية حركة من الاستوديو إلى الشارع.', price: 38, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', flag: 'BESTSELLER', fabric: 'Quick-dry 4-way stretch · 90% nylon, 10% elastane', care: 'Cold wash. Air dry.' },
+  { id: 'p10', slug: 'contour-zip', name: 'The Contour Zip', ar: 'جاكيت كونتور بسحاب', description: 'A slim, streamlined zip-up layer with subtle shaping and a clean finish.', arDescription: 'جاكيت بسحاب بقصة انسيابية وتفاصيل تشكيل ناعمة.', price: 65, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', fabric: 'Stretch interlock · 74% nylon, 26% elastane', care: 'Cold wash. Zip before washing.' },
+  { id: 'p11', slug: 'sculpt-tank', name: 'The Sculpt Tank', ar: 'توب سكلبت', description: 'A fitted tank with clean lines and a flattering shape through the chest and upper body.', arDescription: 'توب بقصة محددة وخطوط نقية تبرز الجزء العلوي من الجسم.', price: 30, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', fabric: 'Soft performance rib · 92% cotton, 8% elastane', care: 'Cold wash. Air dry.' },
+  { id: 'p12', slug: 'everyday-jogger', name: 'The Everyday Jogger', ar: 'بنطال إيفريداي جوغر', description: 'Relaxed, straight-leg joggers in a soft cotton blend. An adjustable drawstring and an easy, oversized fit make these your everyday uniform.', arDescription: 'بنطال بقصة مستقيمة ومريحة من مزيج قطني ناعم، مع رباط خصر قابل للتعديل.', price: 55, category: 'unisex', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', flag: 'BESTSELLER', fabric: 'Premium cotton blend · 80% cotton, 20% recycled polyester', care: 'Wash at 30°C inside out. Do not tumble dry.' },
+];
+
+type AppState = {
+  lang: 'en' | 'ar'; dark: boolean; cart: Line[]; wishlist: string[];
+  setLang: (lang: 'en' | 'ar') => void; setDark: (dark: boolean) => void;
+  toggleWish: (id: string) => void; addLine: (line: Line) => void; changeLine: (index: number, amount: number) => void;
+  removeLine: (index: number) => void; clearCart: () => void; openBag: () => void; openQuick: (product: Product) => void; toast: (text: string) => void;
+};
+const AppContext = createContext<AppState | null>(null);
+const useShop = () => {
+  const value = useContext(AppContext);
+  if (!value) throw new Error('ALIGN context is missing');
+  return value;
+};
+const money = (price: number) => `$${price.toFixed(2)}`;
+const saved = <T,>(key: string, fallback: T): T => {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
+};
+const tr = (lang: 'en' | 'ar', en: string, ar: string) => lang === 'ar' ? ar : en;
+
+function App() {
+  const [lang, setLangState] = useState<'en' | 'ar'>(() => saved('align-language', 'en'));
+  const [dark, setDarkState] = useState(() => saved('align-theme', false));
+  const [cart, setCart] = useState<Line[]>(() => saved('align-cart', []));
+  const [wishlist, setWishlist] = useState<string[]>(() => saved('align-wishlist', []));
+  const [drawer, setDrawer] = useState(false);
+  const [quick, setQuick] = useState<Product | null>(null);
+  const [notice, setNotice] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => { localStorage.setItem('align-language', JSON.stringify(lang)); document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }, [lang]);
+  useEffect(() => { localStorage.setItem('align-theme', JSON.stringify(dark)); document.documentElement.classList.toggle('dark', dark); }, [dark]);
+  useEffect(() => { localStorage.setItem('align-cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem('align-wishlist', JSON.stringify(wishlist)); }, [wishlist]);
+  useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''), 2800); return () => window.clearTimeout(timer); }, [notice]);
+  const value: AppState = {
+    lang, dark, cart, wishlist, setLang: setLangState, setDark: setDarkState,
+    toggleWish: (id) => { setWishlist((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]); setNotice(wishlist.includes(id) ? tr(lang, 'Removed from wishlist', 'تمت الإزالة من المفضلة') : tr(lang, 'Saved to wishlist', 'أضيف إلى المفضلة')); },
+    addLine: (line) => { setCart((old) => { const found = old.findIndex((x) => x.productId === line.productId && x.size === line.size && x.color === line.color); if (found < 0) return [...old, line]; return old.map((x, i) => i === found ? { ...x, quantity: x.quantity + line.quantity } : x); }); setNotice(tr(lang, 'Added to your bag', 'أضيف إلى حقيبتك')); },
+    changeLine: (index, amount) => setCart((old) => old.map((x, i) => i === index ? { ...x, quantity: Math.max(1, x.quantity + amount) } : x)),
+    removeLine: (index) => setCart((old) => old.filter((_, i) => i !== index)),
+    clearCart: () => setCart([]),
+    openBag: () => setDrawer(true), openQuick: setQuick, toast: setNotice,
+  };
+  const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+  return (
+    <QueryClientProvider client={new QueryClient()}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+          <AppContext.Provider value={value}>
+            <div className="app-frame">
+              <Header onSearch={() => setSearchOpen(true)} bagCount={count} />
+              <main><RoutedErrorBoundary><Switch>
+                <Route path="/" component={HomePage} />
+                <Route path="/collection/:collection" component={CollectionPage} />
+                <Route path="/product/:slug" component={ProductPage} />
+                <Route path="/bag" component={BagPage} />
+                <Route path="/wishlist" component={WishlistPage} />
+                <Route path="/about" component={AboutPage} />
+                <Route path="/checkout" component={CheckoutPage} />
+                <Route path="/confirmation" component={ConfirmationPage} />
+                <Route component={NotFound} />
+              </Switch></RoutedErrorBoundary></main>
+              <Footer />
+              {drawer && <BagDrawer close={() => setDrawer(false)} />}
+              {quick && <QuickAdd product={quick} close={() => setQuick(null)} />}
+              {searchOpen && <SearchOverlay close={() => setSearchOpen(false)} />}
+              <Assistant />
+              {notice && <div role="status" className="toast-message"><Check size={15} />{notice}</div>}
+            </div>
+          </AppContext.Provider>
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+function RoutedErrorBoundary({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
+  return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
+}
+
+function Header({ onSearch, bagCount }: { onSearch: () => void; bagCount: number }) {
+  const { lang, setLang, dark, setDark, wishlist, openBag } = useShop();
+  const [menu, setMenu] = useState(false);
+  const links = [
+    ['/collection/women', tr(lang, 'Women', 'نساء')],
+    ['/collection/men', tr(lang, 'Men', 'رجال')],
+    ['/collection/unisex', tr(lang, 'Unisex', 'للجميع')],
+    ['/collection/new-arrivals', tr(lang, 'New arrivals', 'وصل حديثاً')],
+    ['/collection/bestsellers', tr(lang, 'Bestsellers', 'الأكثر مبيعاً')],
+  ];
+  return <><div className="announcement">{tr(lang, 'Complimentary shipping on orders over $120', 'شحن مجاني للطلبات التي تزيد عن 120 دولاراً')} <span>·</span> {tr(lang, 'Designed to move, wherever you are', 'مصممة للحركة، أينما كنت')}</div>
+    <header className="site-header">
+      <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMenu(!menu)}><Menu size={20} /></button>
+      <Link href="/" className="wordmark logo">ALIGN</Link>
+      <nav className={`main-nav ${menu ? 'is-open' : ''}`} aria-label="Main navigation">
+        {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}</Link>)}
+        <Link href="/about" onClick={() => setMenu(false)}>{tr(lang, 'Our story', 'قصتنا')}</Link>
+      </nav>
+      <div className="header-actions">
+        <button className="icon-button" aria-label="Search products" onClick={onSearch}><Search size={19} /></button>
+        <Link className="icon-button" href="/wishlist" aria-label="Wishlist"><Heart size={19} /><span className="count-dot">{wishlist.length}</span></Link>
+        <button className="icon-button" aria-label="Open shopping bag" onClick={openBag}><ShoppingBag size={19} /><span className="count-dot">{bagCount}</span></button>
+        <button className="language-button" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} aria-label="Switch language">{lang === 'en' ? 'AR' : 'EN'}</button>
+        <button className="icon-button theme-switch" aria-label="Toggle color theme" onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
+      </div>
+    </header>
+  </>;
+}
+
+function Footer() {
+  const { lang, setLang } = useShop();
+  return <footer className="footer">
+    <div className="footer-top"><div><Link href="/" className="wordmark footer-logo">ALIGN</Link><p>{tr(lang, 'Designed to flatter. Made to move.', 'صُممت لتبرز جمالك، وصُنعت لتواكب حركتك.')}</p></div>
+      <div className="footer-links"><strong>{tr(lang, 'Explore', 'اكتشف')}</strong><Link href="/collection/women">{tr(lang, 'Women', 'نساء')}</Link><Link href="/collection/men">{tr(lang, 'Men', 'رجال')}</Link><Link href="/collection/unisex">{tr(lang, 'Unisex', 'للجميع')}</Link></div>
+      <div className="footer-links"><strong>{tr(lang, 'The details', 'التفاصيل')}</strong><Link href="/about">{tr(lang, 'About ALIGN', 'عن ALIGN')}</Link><a href="mailto:hello@alignwear.com">Contact us</a><Link href="/about#faq">FAQs</Link><Link href="/about#shipping">{tr(lang, 'Shipping & returns', 'الشحن والإرجاع')}</Link><Link href="/about#size">{tr(lang, 'Size guide', 'دليل المقاسات')}</Link><Link href="/about#privacy">Privacy & terms</Link></div>
+      <Newsletter />
+    </div><div className="footer-bottom"><span>© 2025 ALIGN Studio</span><span>{tr(lang, 'Made for the way you move.', 'صُنعت لتناسب حركتك.')}</span><button className="footer-language" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{lang === 'en' ? 'EN / AR' : 'AR / EN'}</button><div className="social-links"><a href="https://instagram.com" aria-label="Instagram">IG</a><a href="https://pinterest.com" aria-label="Pinterest">PI</a></div></div>
+  </footer>;
+}
+
+function Newsletter() {
+  const { lang, toast } = useShop();
+  const [email, setEmail] = useState('');
+  const [done, setDone] = useState(false);
+  return <form className="newsletter" onSubmit={(event) => { event.preventDefault(); if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { toast(tr(lang, 'Enter a valid email address', 'يرجى إدخال بريد إلكتروني صالح')); return; } setDone(true); setEmail(''); }}>
+    <strong>{tr(lang, 'A little ALIGN in your inbox.', 'قليل من ALIGN في بريدك.')}</strong><p>{tr(lang, 'New drops, considered edits and notes from the studio.', 'إصدارات جديدة وتنسيقات مختارة وأخبار من الاستوديو.')}</p>
+    {done ? <div className="subscribed"><Check size={15} />{tr(lang, 'You’re on the list. Welcome.', 'تم تسجيلك. أهلاً بك.')}</div> : <div className="newsletter-input"><input aria-label="Email address" type="email" required placeholder={tr(lang, 'Your email address', 'بريدك الإلكتروني')} value={email} onChange={(event) => setEmail(event.target.value)} /><button aria-label="Subscribe"><ArrowRight size={18} /></button></div>}
+  </form>;
+}
+
+function ProductCard({ product }: { product: Product }) {
+  const { lang, wishlist, toggleWish, openQuick } = useShop();
+  return <article className="product-card" data-testid={`card-product-${product.id}`}>
+    <div className="product-image-wrap">
+      <Link href={`/product/${product.slug}`} className="product-image-link"><img src={product.image} alt={`${product.name} in ${product.colors[0]}`} loading="lazy" /></Link>
+      {product.flag && <span className="product-flag">{product.flag}</span>}
+      <button className={`heart-button ${wishlist.includes(product.id) ? 'saved' : ''}`} aria-label={wishlist.includes(product.id) ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => toggleWish(product.id)}><Heart size={18} fill={wishlist.includes(product.id) ? 'currentColor' : 'none'} /></button>
+      <button className="quick-button" onClick={() => openQuick(product)}>{tr(lang, 'Quick add', 'إضافة سريعة')} <Plus size={15} /></button>
+    </div>
+    <div className="product-meta"><Link href={`/product/${product.slug}`} className="product-name">{lang === 'ar' ? product.ar : product.name}</Link><span>{money(product.price)}</span></div>
+    <div className="product-swatches" aria-label="Available colors">{product.colors.map((name) => <span key={name} title={name} style={{ backgroundColor: palette.find((item) => item.name === name)?.hex }} />)}</div>
+  </article>;
+}
+
+function ProductGrid({ items }: { items: Product[] }) {
+  const { lang } = useShop();
+  if (items.length === 0) return <div className="empty-state"><span className="empty-mark">A.</span><h3>{tr(lang, 'Nothing in this edit just yet.', 'لا توجد منتجات في هذا الاختيار حالياً.')}</h3><p>{tr(lang, 'Try widening your filters or explore the full collection.', 'جرّب توسيع خياراتك أو استكشف المجموعة كاملة.')}</p></div>;
+  return <div className="product-grid">{items.map((item) => <ProductCard key={item.id} product={item} />)}</div>;
+}
+
+function HomePage() {
+  const { lang } = useShop();
+  const [color, setColor] = useState('Midnight Navy');
+  const bestsellers = products.filter((p) => p.flag === 'BESTSELLER').slice(0, 4);
+  const colorProducts = products.filter((p) => p.colors.includes(color)).slice(0, 4);
+  return <div>
+    <section className="hero">
+      <img className="hero-image" src="/images/align-campaign.jpg" alt="ALIGN campaign, two athletes in elevated activewear" />
+      <div className="hero-shade" />
+      <div className="hero-copy reveal"><p className="eyebrow light">{tr(lang, 'A new way to move', 'طريقة جديدة للحركة')}</p><h1 className="editorial">ALIGN</h1><p className="hero-slogan">{tr(lang, 'Designed to flatter. Made to move.', 'صُممت لتبرز جمالك، وصُنعت لتواكب حركتك.')}</p><p className="hero-sub">{tr(lang, 'Premium comfort. Effortless confidence.', 'راحة فاخرة. وثقة بلا تكلف.')}</p><div className="hero-ctas"><Link className="button button-light" href="/collection/women">{tr(lang, 'Shop women', 'تسوقي النساء')} <ArrowUpRight size={16} /></Link><Link className="button button-outline-light" href="/collection/men">{tr(lang, 'Shop men', 'تسوق الرجال')} <ArrowUpRight size={16} /></Link></div></div>
+      <div className="hero-index">01 <span>/</span> 04</div><div className="hero-caption">{tr(lang, 'The form collection · 2025', 'مجموعة فورم · 2025')}</div>
+    </section>
+    <div className="marquee-note"><span>FIT THAT FEELS LIKE YOU</span><i>·</i><span>MADE TO MOVE</span><i>·</i><span>FIT THAT FEELS LIKE YOU</span></div>
+    <section className="section collection-section"><SectionHead eyebrow="THE ALIGN EDIT" title={tr(lang, 'Made for every version of you.', 'مصممة لكل نسخة منك.')} action={tr(lang, 'Explore all', 'استكشف الكل')} href="/collection/new-arrivals" />
+      <div className="collection-tiles">
+        <CollectionTile title={tr(lang, 'Women', 'نساء')} subtitle="01 — FORM & FUNCTION" href="/collection/women" image="/images/women-editorial.jpg" />
+        <CollectionTile title={tr(lang, 'Men', 'رجال')} subtitle="02 — MOVE FREELY" href="/collection/men" image="/images/men-editorial.jpg" />
+        <CollectionTile title={tr(lang, 'Unisex', 'للجميع')} subtitle="03 — EVERYDAY, ELEVATED" href="/collection/unisex" image="/images/men-editorial.jpg" />
+      </div>
+    </section>
+    <section className="section bestseller-section"><SectionHead eyebrow="THE PIECES YOU COME BACK TO" title={tr(lang, 'The good things, on repeat.', 'قطعك المفضلة، دائماً.')} action={tr(lang, 'Shop bestsellers', 'تسوق الأكثر مبيعاً')} href="/collection/bestsellers" /><ProductGrid items={bestsellers} /></section>
+    <section className="campaign-panel"><div className="campaign-copy"><p className="eyebrow light">ALIGN, IN YOUR ELEMENT</p><h2 className="editorial">{tr(lang, 'YOUR BODY.<br />YOUR MOVEMENT.<br />YOUR ALIGN.', 'جسدك.<br />حركتك.<br />اختيارك.')}</h2><p>{tr(lang, 'The things you reach for, in the fits that let you be fully yourself. Made for the studio, the street and the in-between.', 'قطع تختارينها بقصات تمنحك مساحة لتكوني كما أنت. للاستوديو والشارع وكل ما بينهما.')}</p><Link className="button button-light" href="/collection/new-arrivals">{tr(lang, 'Discover the edit', 'اكتشف المجموعة')} <ArrowUpRight size={16} /></Link></div><div className="campaign-image"><img src="/images/women-editorial.jpg" alt="ALIGN fitted performance set" /><span className="image-caption">FORM, IN MOTION — 001</span></div></section>
+    <section className="section color-section"><SectionHead eyebrow="A SHADE FOR EVERY MOOD" title={tr(lang, 'Find your colour.', 'اختر لونك.')} /><div className="color-picker">{palette.map((p) => <button key={p.name} className={`color-choice ${color === p.name ? 'active' : ''}`} onClick={() => setColor(p.name)}><span style={{ background: p.hex }} />{lang === 'ar' ? p.ar : p.name}<ArrowUpRight size={14} /></button>)}</div><ProductGrid items={colorProducts} /></section>
+    <VideoPoster />
+    <section className="style-strip"><div className="style-quote"><span className="eyebrow">ONE LOOK, TWO WAYS</span><h2 className="editorial">{tr(lang, 'A set that keeps<br />up with you.', 'تنسيق يواكب<br />خطواتك.')}</h2><p>{tr(lang, 'Build your own uniform. Start with a foundation, then make it yours.', 'ابدأ بتنسيقك الخاص. اختر القطعة الأساسية ثم أضف لمستك.')}</p><Link className="text-link" href="/collection/women">{tr(lang, 'Explore the pairings', 'استكشف التنسيقات')} <ArrowRight size={16} /></Link></div><img src="/images/men-editorial.jpg" alt="A movement-ready ALIGN look" /><div className="style-product"><span className="eyebrow">THE EVERYDAY SET</span><h3>{tr(lang, 'Comfort, considered.', 'راحة بكل تفاصيلها.')}</h3><p>The Sculpt Legging <span>$48</span></p><p>The Sculpt Bra <span>$32</span></p><Link className="button button-navy" href="/collection/bestsellers">{tr(lang, 'Shop the look', 'تسوق الإطلالة')} <ArrowUpRight size={15} /></Link></div></section>
+    <section className="benefits"><Benefit title={tr(lang, 'Premium fabrics', 'أقمشة فاخرة')} copy={tr(lang, 'Soft to the touch. Built to last.', 'ناعمة الملمس. مصممة لتدوم.')} icon="01" /><Benefit title={tr(lang, 'Flattering fits', 'قصات جذابة')} copy={tr(lang, 'Thoughtful lines, made for you.', 'تفاصيل مدروسة، صُنعت لك.')} icon="02" /><Benefit title={tr(lang, 'Everyday comfort', 'راحة يومية')} copy={tr(lang, 'From first stretch to last stop.', 'من أول حركة إلى آخر محطة.')} icon="03" /><Benefit title={tr(lang, 'Worldwide shipping', 'شحن حول العالم')} copy={tr(lang, 'A good fit knows no borders.', 'الإطلالة المميزة بلا حدود.')} icon="04" /></section>
+    <NewsletterBlock />
+  </div>;
+}
+
+function SectionHead({ eyebrow, title, action, href }: { eyebrow: string; title: string; action?: string; href?: string }) {
+  return <div className="section-head"><div><p className="eyebrow">{eyebrow}</p><h2 className="editorial">{title}</h2></div>{action && href && <Link className="text-link" href={href}>{action}<ArrowUpRight size={15} /></Link>}</div>;
+}
+function CollectionTile({ title, subtitle, href, image }: { title: string; subtitle: string; href: string; image: string }) {
+  return <Link href={href} className="collection-tile"><img src={image} alt={`${title} ALIGN activewear collection`} loading="lazy" /><span className="tile-overline">{subtitle}</span><span className="tile-title editorial">{title}</span><span className="tile-arrow"><ArrowUpRight size={18} /></span></Link>;
+}
+function Benefit({ title, copy, icon }: { title: string; copy: string; icon: string }) {
+  return <div className="benefit"><span>{icon}</span><h3>{title}</h3><p>{copy}</p></div>;
+}
+function NewsletterBlock() {
+  const { lang } = useShop();
+  return <section className="newsletter-block"><p className="eyebrow">{tr(lang, 'NOTES FROM ALIGN', 'رسائل من ALIGN')}</p><h2 className="editorial">{tr(lang, 'Join the ALIGN community.', 'انضم إلى مجتمع ALIGN.')}</h2><p>{tr(lang, 'Exclusive updates, new collection launches and styling inspiration.', 'تحديثات حصرية وإطلاقات جديدة وإلهام للتنسيق.')}</p><Newsletter /></section>;
+}
+function VideoPoster() {
+  const { lang } = useShop();
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  return <section className="video-section"><img src="/images/align-campaign.jpg" alt="Campaign video poster: ALIGN movement campaign" /><div className="video-overlay"><p className="eyebrow light">{tr(lang, 'THE ALIGN CAMPAIGN · 15 SEC', 'حملة ALIGN · 15 ثانية')}</p><h2 className="editorial">{tr(lang, 'Movement looks good on you.', 'الحركة تليق بك.')}</h2><p>{playing ? tr(lang, 'Campaign film coming soon — this is a preview poster.', 'الفيلم قريباً — هذه صورة معاينة للحملة.') : tr(lang, 'Our first campaign film is on its way.', 'فيلم حملتنا الأول قريباً.')}</p><div className="video-controls"><button aria-label={playing ? 'Pause campaign preview' : 'Play campaign preview'} onClick={() => setPlaying(!playing)}>{playing ? 'PAUSE PREVIEW' : <><Play size={16} fill="currentColor" /> PLAY PREVIEW</>}</button><button aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted(!muted)}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button></div><span className="video-replace">POSTER SLOT · REPLACEABLE WITH CAMPAIGN VIDEO</span></div></section>;
+}
+
+function CollectionPage() {
+  const params = useParams<{ collection: string }>();
+  const { lang } = useShop();
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('all');
+  const [size, setSize] = useState('all');
+  const [color, setColor] = useState('all');
+  const [maxPrice, setMaxPrice] = useState(100);
+  const [sort, setSort] = useState('featured');
+  const [filters, setFilters] = useState(false);
+  const key = params.collection || 'women';
+  const titleMap: Record<string, string> = { women: 'Women', men: 'Men', unisex: 'Unisex', 'new-arrivals': 'New arrivals', bestsellers: 'Bestsellers' };
+  const subset = useMemo(() => {
+    let list = products.filter((p) => key === 'new-arrivals' ? p.flag === 'NEW' : key === 'bestsellers' ? p.flag === 'BESTSELLER' : p.category === key);
+    list = list.filter((p) => (category === 'all' || p.category === category) && (size === 'all' || p.sizes.includes(size)) && (color === 'all' || p.colors.includes(color)) && p.price <= maxPrice && `${p.name} ${p.ar} ${p.category} ${p.colors.join(' ')}`.toLowerCase().includes(search.toLowerCase()));
+    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+    if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    if (sort === 'newest') list.sort((a, b) => Number(b.flag === 'NEW') - Number(a.flag === 'NEW'));
+    if (sort === 'bestsellers') list.sort((a, b) => Number(b.flag === 'BESTSELLER') - Number(a.flag === 'BESTSELLER'));
+    return list;
+  }, [key, category, size, color, maxPrice, search, sort]);
+  const clear = () => { setSearch(''); setCategory('all'); setSize('all'); setColor('all'); setMaxPrice(100); };
+  return <div className="page-wrap collection-page"><div className="collection-intro"><p className="eyebrow">THE ALIGN COLLECTION / 2025</p><h1 className="editorial">{tr(lang, titleMap[key] || 'The collection', key === 'women' ? 'نساء' : key === 'men' ? 'رجال' : key === 'unisex' ? 'للجميع' : key === 'new-arrivals' ? 'وصل حديثاً' : 'الأكثر مبيعاً')}</h1><p>{tr(lang, 'Pieces designed to make movement feel like your own.', 'قطع صُممت لتجعل الحركة جزءاً منك.')}</p></div>
+    <div className="collection-toolbar"><span>{subset.length} {tr(lang, 'pieces', 'قطع')}</span><div className="toolbar-controls"><label className="search-inline"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr(lang, 'Search this collection', 'ابحث في المجموعة')} /></label><button className="filter-toggle" onClick={() => setFilters(!filters)}><SlidersHorizontal size={16} />{tr(lang, 'Filters', 'تصفية')}</button><label className="sort-select">{tr(lang, 'Sort by', 'ترتيب')} <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">Featured</option><option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="bestsellers">Bestsellers</option></select></label></div></div>
+    <div className="collection-layout">{filters && <aside className="filters-panel"><div className="filter-head"><strong>{tr(lang, 'Refine', 'تصفية النتائج')}</strong><button onClick={clear}>{tr(lang, 'Clear all', 'مسح الكل')}</button></div><label>{tr(lang, 'Category', 'الفئة')}<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">All</option><option value="women">Women</option><option value="men">Men</option><option value="unisex">Unisex</option></select></label><label>{tr(lang, 'Size', 'المقاس')}<select value={size} onChange={(e) => setSize(e.target.value)}><option value="all">All sizes</option>{['XS','S','M','L','XL','XXL'].map((s) => <option key={s}>{s}</option>)}</select></label><label>{tr(lang, 'Color', 'اللون')}<select value={color} onChange={(e) => setColor(e.target.value)}><option value="all">All colours</option>{palette.map((p) => <option key={p.name}>{p.name}</option>)}</select></label><label>{tr(lang, 'Maximum price', 'السعر الأقصى')} <span>${maxPrice}</span><input type="range" min="25" max="100" step="1" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} /></label><p className="availability-note"><Check size={14} /> {tr(lang, 'All pieces currently available', 'كل القطع متوفرة حالياً')}</p></aside>}<ProductGrid items={subset} /></div>
+  </div>;
+}
+
+function ProductPage() {
+  const params = useParams<{ slug: string }>();
+  const [, setLocation] = useLocation();
+  const { lang, wishlist, toggleWish, addLine, toast } = useShop();
+  const product = products.find((p) => p.slug === params.slug);
+  const [size, setSize] = useState('');
+  const [color, setColor] = useState('Midnight Navy');
+  const [quantity, setQuantity] = useState(1);
+  const [zoom, setZoom] = useState(false);
+  const [sizeGuide, setSizeGuide] = useState(false);
+  if (!product) return <NotFound />;
+  const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  const add = (buy = false) => { if (!size) { toast(tr(lang, 'Choose a size to continue', 'اختر المقاس للمتابعة')); return; } addLine({ productId: product.id, size, color, quantity }); if (buy) setLocation('/checkout'); };
+  return <div className="page-wrap product-detail"><div className={`detail-gallery ${zoom ? 'zoomed' : ''}`}><button className="zoom-toggle" aria-label="Zoom product image" onClick={() => setZoom(!zoom)}>{zoom ? '−' : '+'}</button><img src={product.image} alt={`${product.name} product`} /><div className="gallery-index">01 / 02</div><div className="gallery-thumb"><img src={product.image} alt={`${product.name} alternate view`} /></div></div>
+    <div className="detail-info"><p className="eyebrow">{product.category.toUpperCase()} / ALIGN FORM</p><h1 className="editorial">{lang === 'ar' ? product.ar : product.name}</h1><div className="detail-price">{money(product.price)} <span>USD</span></div><p className="detail-description">{lang === 'ar' ? product.arDescription : product.description}</p>
+      <div className="selector-group"><div className="selector-head"><strong>{tr(lang, 'Colour', 'اللون')}</strong><span>{color}</span></div><div className="detail-colors">{palette.map((p) => <button key={p.name} className={`color-swatch ${color === p.name ? 'selected' : ''}`} aria-label={p.name} onClick={() => setColor(p.name)} style={{ background: p.hex }} />)}</div></div>
+      <div className="selector-group"><div className="selector-head"><strong>{tr(lang, 'Size', 'المقاس')}</strong><button className="size-guide-link" onClick={() => setSizeGuide(true)}>{tr(lang, 'Size guide', 'دليل المقاسات')} <ArrowUpRight size={13} /></button></div><div className="size-options">{product.sizes.map((s) => <button key={s} className={size === s ? 'selected' : ''} onClick={() => setSize(s)}>{s}</button>)}</div></div>
+      <div className="qty-row"><strong>{tr(lang, 'Quantity', 'الكمية')}</strong><div className="quantity-control"><button aria-label="Decrease quantity" onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus size={14} /></button><span>{quantity}</span><button aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}><Plus size={14} /></button></div></div>
+      <div className="detail-actions"><button className="button button-navy wide" onClick={() => add()}>{tr(lang, 'Add to bag', 'أضف إلى الحقيبة')} <ShoppingBag size={16} /></button><button className="buy-now" onClick={() => add(true)}>{tr(lang, 'Buy now', 'اشتر الآن')} <ArrowRight size={16} /></button><button className={`wish-detail ${wishlist.includes(product.id) ? 'saved' : ''}`} aria-label="Toggle wishlist" onClick={() => toggleWish(product.id)}><Heart size={19} fill={wishlist.includes(product.id) ? 'currentColor' : 'none'} /></button></div>
+      <div className="shipping-note"><Truck size={17} /><span>{tr(lang, 'Complimentary shipping over $120 · Easy 30-day returns', 'شحن مجاني للطلبات فوق 120 دولاراً · إرجاع خلال 30 يوماً')}</span></div>
+      <details className="detail-accordion" open><summary>{tr(lang, 'Fabric & care', 'القماش والعناية')} <ChevronDown size={15} /></summary><p>{product.fabric}<br />{product.care}</p></details><details className="detail-accordion"><summary>{tr(lang, 'Shipping & returns', 'الشحن والإرجاع')} <ChevronDown size={15} /></summary><p>Complimentary worldwide shipping on orders over $120. Easy returns within 30 days.</p></details>
+    </div>
+    {sizeGuide && <Modal close={() => setSizeGuide(false)} title={tr(lang, 'A guide to your fit', 'دليل المقاسات')}><p>{tr(lang, 'Our pieces are designed for a close, comfortable fit. If you prefer a little more ease, size up.', 'صُممت قطعنا بقصة مريحة وقريبة من الجسم. إذا كنت تفضل مساحة أكبر، اختر مقاساً أعلى.')}</p><div className="size-table">{['Size','Chest','Waist','Hip'].map((x) => <strong key={x}>{x}</strong>)}{[['XS','32–34″','24–26″','34–36″'],['S','34–36″','26–28″','36–38″'],['M','36–38″','28–30″','38–40″'],['L','38–41″','30–33″','40–43″'],['XL','41–44″','33–36″','43–46″']].flatMap((row) => row.map((val,i) => <span key={`${row[0]}-${i}`}>{val}</span>))}</div></Modal>}
+    <section className="section related-section"><SectionHead eyebrow="MADE TO GO TOGETHER" title={tr(lang, 'The rest of your rotation.', 'أكمل تنسيقك.')} /><ProductGrid items={related} /></section>
+  </div>;
+}
+
+function QuickAdd({ product, close }: { product: Product; close: () => void }) {
+  const { lang, addLine } = useShop();
+  const [size, setSize] = useState('');
+  const [color, setColor] = useState('Midnight Navy');
+  const [quantity, setQuantity] = useState(1);
+  return <Modal close={close} title={tr(lang, 'Quick add', 'إضافة سريعة')}><div className="quick-product"><img src={product.image} alt={product.name} /><div><strong>{lang === 'ar' ? product.ar : product.name}</strong><p>{money(product.price)}</p></div></div><div className="selector-group"><div className="selector-head"><strong>{tr(lang, 'Colour', 'اللون')}</strong><span>{color}</span></div><div className="detail-colors">{palette.map((p) => <button key={p.name} className={`color-swatch ${color === p.name ? 'selected' : ''}`} aria-label={p.name} onClick={() => setColor(p.name)} style={{ background: p.hex }} />)}</div></div><div className="selector-group"><div className="selector-head"><strong>{tr(lang, 'Size', 'المقاس')}</strong></div><div className="size-options">{product.sizes.map((s) => <button key={s} className={size === s ? 'selected' : ''} onClick={() => setSize(s)}>{s}</button>)}</div></div><div className="qty-row"><strong>{tr(lang, 'Quantity', 'الكمية')}</strong><div className="quantity-control"><button onClick={() => setQuantity(Math.max(1, quantity-1))} aria-label="Decrease quantity"><Minus size={14} /></button><span>{quantity}</span><button onClick={() => setQuantity(quantity+1)} aria-label="Increase quantity"><Plus size={14} /></button></div></div><button className="button button-navy wide" onClick={() => { if (!size) return; addLine({ productId: product.id, size, color, quantity }); close(); }}>{tr(lang, 'Add to bag', 'أضف إلى الحقيبة')} — {money(product.price * quantity)}</button>{!size && <small className="validation-hint">{tr(lang, 'Select a size to add this piece.', 'اختر المقاس لإضافة هذه القطعة.')}</small>}</Modal>;
+}
+
+function Modal({ close, title, children }: { close: () => void; title: string; children: ReactNode }) {
+  useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [close]);
+  return <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}><section className="modal-card" role="dialog" aria-modal="true" aria-label={title}><div className="modal-head"><h2>{title}</h2><button className="icon-button" onClick={close} aria-label="Close"><X size={19} /></button></div>{children}</section></div>;
+}
+
+function BagDrawer({ close }: { close: () => void }) {
+  const { lang, cart, changeLine, removeLine } = useShop();
+  const subtotal = cart.reduce((sum, line) => sum + (products.find((p) => p.id === line.productId)?.price || 0) * line.quantity, 0);
+  return <div className="drawer-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}><aside className="bag-drawer" aria-label="Shopping bag"><div className="drawer-head"><div><p className="eyebrow">YOUR EDIT</p><h2>{tr(lang, 'Your bag', 'حقيبتك')} <span>({cart.reduce((s,x) => s + x.quantity, 0)})</span></h2></div><button className="icon-button" onClick={close} aria-label="Close bag"><X size={19} /></button></div>
+    <CartLines cart={cart} changeLine={changeLine} removeLine={removeLine} />
+    {cart.length ? <div className="drawer-footer"><div className="subtotal-row"><span>{tr(lang, 'Subtotal', 'المجموع الفرعي')}</span><strong>{money(subtotal)}</strong></div><p>{tr(lang, 'Shipping and taxes calculated at checkout.', 'يتم احتساب الشحن والضرائب عند الدفع.')}</p><Link href="/checkout" onClick={close} className="button button-navy wide">{tr(lang, 'Continue to checkout', 'تابع للدفع')} <ArrowRight size={16} /></Link><Link href="/bag" onClick={close} className="view-bag-link">{tr(lang, 'View bag', 'عرض الحقيبة')}</Link></div> : <div className="bag-empty"><ShoppingBag size={27} /><h3>{tr(lang, 'A little room for movement.', 'مساحة صغيرة للحركة.')}</h3><p>{tr(lang, 'Your bag is waiting for a favourite.', 'حقيبتك بانتظار قطعتك المفضلة.')}</p><Link href="/collection/new-arrivals" className="button button-navy" onClick={close}>{tr(lang, 'Explore new arrivals', 'اكتشف الجديد')}</Link></div>}
+  </aside></div>;
+}
+function CartLines({ cart, changeLine, removeLine }: { cart: Line[]; changeLine: (i: number, a: number) => void; removeLine: (i: number) => void }) {
+  const { lang } = useShop();
+  if (!cart.length) return <div className="cart-line-empty" />;
+  return <div className="cart-lines">{cart.map((line, index) => { const product = products.find((p) => p.id === line.productId); if (!product) return null; return <article className="cart-line" key={`${line.productId}-${line.size}-${line.color}`}><Link href={`/product/${product.slug}`}><img src={product.image} alt={product.name} /></Link><div className="cart-line-info"><Link href={`/product/${product.slug}`}>{lang === 'ar' ? product.ar : product.name}</Link><span>{line.color} / {line.size}</span><strong>{money(product.price)}</strong><div className="quantity-control small"><button aria-label="Decrease quantity" onClick={() => changeLine(index, -1)}><Minus size={12} /></button><span>{line.quantity}</span><button aria-label="Increase quantity" onClick={() => changeLine(index, 1)}><Plus size={12} /></button></div></div><button className="remove-line" aria-label="Remove item" onClick={() => removeLine(index)}><Trash2 size={15} /></button></article>; })}</div>;
+}
+
+function BagPage() {
+  const { lang, cart, changeLine, removeLine, toast } = useShop();
+  const [discount, setDiscount] = useState('');
+  const [applied, setApplied] = useState(false);
+  const subtotal = cart.reduce((sum, line) => sum + (products.find((p) => p.id === line.productId)?.price || 0) * line.quantity, 0);
+  const discountAmount = applied ? subtotal * .1 : 0;
+  return <div className="page-wrap bag-page"><div className="page-title-row"><div><p className="eyebrow">YOUR ALIGN EDIT</p><h1 className="editorial">{tr(lang, 'Your bag', 'حقيبتك')}</h1></div><Link className="text-link" href="/collection/new-arrivals">{tr(lang, 'Continue shopping', 'متابعة التسوق')} <ArrowRight size={16} /></Link></div>
+    {!cart.length ? <div className="empty-state bag-page-empty"><span className="empty-mark">A.</span><h3>{tr(lang, 'Your next favourite is out there.', 'قطعتك المفضلة التالية بانتظارك.')}</h3><p>{tr(lang, 'There’s nothing in your bag yet.', 'لا توجد منتجات في حقيبتك حتى الآن.')}</p><Link className="button button-navy" href="/collection/new-arrivals">{tr(lang, 'Explore the collection', 'اكتشف المجموعة')}</Link></div> : <div className="bag-layout"><div><CartLines cart={cart} changeLine={changeLine} removeLine={removeLine} /></div><aside className="order-summary"><h2>{tr(lang, 'Order summary', 'ملخص الطلب')}</h2><div className="discount-entry"><input placeholder={tr(lang, 'Demo code: ALIGN10', 'رمز تجريبي: ALIGN10')} value={discount} onChange={(e) => setDiscount(e.target.value)} /><button onClick={() => { if (discount.toUpperCase() === 'ALIGN10') setApplied(true); else toast(tr(lang, 'Use code ALIGN10 for 10% off', 'استخدم الرمز ALIGN10 لخصم 10٪')); }}>{tr(lang, 'Apply', 'تطبيق')}</button></div>{applied && <p className="discount-success"><Check size={13} /> ALIGN10 applied · 10% off</p>}<div className="summary-row"><span>{tr(lang, 'Subtotal', 'المجموع الفرعي')}</span><span>{money(subtotal)}</span></div><div className="summary-row"><span>{tr(lang, 'Shipping', 'الشحن')}</span><span>{subtotal > 120 ? 'Complimentary' : '$8.00'}</span></div>{applied && <div className="summary-row discount"><span>ALIGN10</span><span>−{money(discountAmount)}</span></div>}<div className="summary-total"><span>{tr(lang, 'Estimated total', 'الإجمالي التقديري')}</span><strong>{money(subtotal - discountAmount + (subtotal > 120 ? 0 : 8))}</strong></div><p className="summary-tax">{tr(lang, 'Taxes calculated at checkout.', 'يتم احتساب الضرائب عند الدفع.')}</p><Link className="button button-navy wide" href="/checkout">{tr(lang, 'Continue to checkout', 'تابع للدفع')} <ArrowRight size={16} /></Link><p className="demo-note">DEMO CHECKOUT · NO PAYMENT DETAILS REQUIRED</p></aside></div>}
+  </div>;
+}
+
+function WishlistPage() {
+  const { lang, wishlist } = useShop();
+  const items = products.filter((p) => wishlist.includes(p.id));
+  return <div className="page-wrap wishlist-page"><div className="collection-intro"><p className="eyebrow">SAVED FOR LATER</p><h1 className="editorial">{tr(lang, 'Your wishlist.', 'قائمة أمنياتك.')}</h1><p>{tr(lang, 'The pieces you’ve got your eye on.', 'القطع التي لفتت انتباهك.')}</p></div><ProductGrid items={items} /></div>;
+}
+
+function CheckoutPage() {
+  const { lang, cart, toast, clearCart } = useShop();
+  const [discount, setDiscount] = useState('');
+  const [applied, setApplied] = useState(false);
+  const subtotal = cart.reduce((sum, line) => sum + (products.find((p) => p.id === line.productId)?.price || 0) * line.quantity, 0);
+  const total = Math.max(0, subtotal + (subtotal > 120 ? 0 : 8) - (applied ? subtotal * .1 : 0));
+  const [, setLocation] = useLocation();
+  return <div className="page-wrap checkout-page"><div className="collection-intro checkout-intro"><p className="eyebrow">A SIMPLE DEMO, JUST FOR YOU</p><h1 className="editorial">{tr(lang, 'Checkout.', 'إتمام الطلب.')}</h1><p>{tr(lang, 'This is a demonstration checkout. No payment details are collected.', 'هذه عملية دفع تجريبية. لن يتم جمع بيانات الدفع.')}</p></div>
+    {!cart.length ? <div className="empty-state"><ShoppingBag size={26} /><h3>{tr(lang, 'Your bag is empty.', 'حقيبتك فارغة.')}</h3><Link className="button button-navy" href="/collection/new-arrivals">{tr(lang, 'Find your fit', 'اكتشف ما يناسبك')}</Link></div> : <form className="checkout-layout" onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; if (!form.reportValidity()) return; const order = { number: `AL-${Math.floor(100000 + Math.random() * 899999)}`, date: new Date().toISOString(), total, lines: cart, customer: (new FormData(form).get('name') || '').toString() }; localStorage.setItem('align-last-order', JSON.stringify(order)); clearCart(); setLocation('/confirmation'); }}>
+      <div className="checkout-form"><section className="form-section"><h2>01 <span>{tr(lang, 'Contact', 'التواصل')}</span></h2><label>{tr(lang, 'Full name', 'الاسم الكامل')}<input name="name" required autoComplete="name" /></label><label>{tr(lang, 'Email address', 'البريد الإلكتروني')}<input name="email" type="email" required autoComplete="email" /></label><label>{tr(lang, 'Phone number', 'رقم الهاتف')}<input name="phone" type="tel" required autoComplete="tel" /></label></section>
+        <section className="form-section"><h2>02 <span>{tr(lang, 'Shipping address', 'عنوان الشحن')}</span></h2><label>{tr(lang, 'Country / region', 'الدولة / المنطقة')}<select name="country" required defaultValue=""><option value="" disabled>Select country</option>{['United States','United Kingdom','United Arab Emirates','Saudi Arabia','Canada','Australia','France','Germany'].map((x) => <option key={x}>{x}</option>)}</select></label><label>{tr(lang, 'Address', 'العنوان')}<input name="address" required autoComplete="street-address" /></label><div className="form-split"><label>{tr(lang, 'City', 'المدينة')}<input name="city" required autoComplete="address-level2" /></label><label>{tr(lang, 'Postal code', 'الرمز البريدي')}<input name="postal" required autoComplete="postal-code" /></label></div></section>
+        <section className="form-section"><h2>03 <span>{tr(lang, 'Shipping method', 'طريقة الشحن')}</span></h2><div className="shipping-option"><input type="radio" name="shipping" defaultChecked /><span><strong>Standard delivery</strong><small>4–7 business days</small></span><b>{subtotal > 120 ? 'FREE' : '$8.00'}</b></div></section>
+        <section className="form-section"><h2>04 <span>{tr(lang, 'Demonstration payment', 'الدفع التجريبي')}</span></h2><div className="demo-payment"><Check size={16} /><span><strong>Demo order — no payment required</strong><small>We will not ask for or collect card details.</small></span></div></section>
+      </div><aside className="order-summary checkout-summary"><h2>{tr(lang, 'Your order', 'طلبك')} <span>{cart.reduce((s,x) => s + x.quantity, 0)} items</span></h2><div className="checkout-items">{cart.map((line, i) => { const p = products.find((x) => x.id === line.productId); return p ? <div className="checkout-item" key={`${line.productId}-${i}`}><img src={p.image} alt={p.name} /><div><strong>{lang === 'ar' ? p.ar : p.name}</strong><small>{line.color} · {line.size} · Qty {line.quantity}</small></div><span>{money(p.price * line.quantity)}</span></div> : null; })}</div><div className="discount-entry"><input placeholder="ALIGN10" value={discount} onChange={(e) => setDiscount(e.target.value)} /><button type="button" onClick={() => { if (discount.toUpperCase() === 'ALIGN10') setApplied(true); else toast('Try demo code ALIGN10'); }}>{tr(lang, 'Apply', 'تطبيق')}</button></div>{applied && <p className="discount-success"><Check size={13} /> 10% discount applied</p>}<div className="summary-row"><span>{tr(lang, 'Subtotal', 'المجموع الفرعي')}</span><span>{money(subtotal)}</span></div><div className="summary-row"><span>{tr(lang, 'Shipping', 'الشحن')}</span><span>{subtotal > 120 ? 'Free' : '$8.00'}</span></div>{applied && <div className="summary-row discount"><span>ALIGN10</span><span>−{money(subtotal * .1)}</span></div>}<div className="summary-total"><span>{tr(lang, 'Total', 'الإجمالي')}</span><strong>{money(total)}</strong></div><button className="button button-navy wide" type="submit">{tr(lang, 'Place demo order', 'تأكيد الطلب التجريبي')} <ArrowRight size={16} /></button><p className="demo-note">DEMO CHECKOUT · NO CARD DETAILS</p></aside>
+    </form>}
+  </div>;
+}
+
+function ConfirmationPage() {
+  const { lang } = useShop();
+  const order = saved<{ number?: string; total?: number; lines?: Line[]; customer?: string } | null>('align-last-order', null);
+  const { cart } = useShop();
+  const lines = order?.lines || cart;
+  return <div className="page-wrap confirmation-page"><div className="confirmation-mark"><Check size={28} /></div><p className="eyebrow">ALIGN / ORDER CONFIRMED</p><h1 className="editorial">{tr(lang, 'A good choice.', 'اختيار جميل.')}</h1><p>{tr(lang, 'Thank you', 'شكراً لك')}{order?.customer ? `, ${order.customer}` : ''}. {tr(lang, 'Your demonstration order is all set.', 'تم تجهيز طلبك التجريبي.')}</p><div className="confirmation-card"><div><span>{tr(lang, 'Order number', 'رقم الطلب')}</span><strong>{order?.number || 'AL-—'}</strong></div><div><span>{tr(lang, 'Total', 'الإجمالي')}</span><strong>{money(order?.total || 0)}</strong></div><div className="confirmation-items">{lines.map((line, i) => { const p = products.find((x) => x.id === line.productId); return p ? <div key={`${line.productId}-${i}`}><img src={p.image} alt={p.name} /><span>{lang === 'ar' ? p.ar : p.name} · {line.size} · {line.quantity}</span><b>{money(p.price * line.quantity)}</b></div> : null; })}</div><p className="demo-note">DEMONSTRATION ORDER · NO PAYMENT WAS TAKEN</p></div><Link className="button button-navy" href="/collection/new-arrivals">{tr(lang, 'Back to the collection', 'العودة إلى المجموعة')} <ArrowRight size={16} /></Link></div>;
+}
+
+function AboutPage() {
+  const { lang } = useShop();
+  return <div className="about-page"><section className="about-hero"><img src="/images/align-campaign.jpg" alt="ALIGN movement campaign" /><div><p className="eyebrow light">A NOTE FROM ALIGN</p><h1 className="editorial">{tr(lang, 'Move in your own direction.', 'تحرك بطريقتك الخاصة.')}</h1></div></section><section className="about-story"><p className="eyebrow">OUR POINT OF VIEW</p><h2 className="editorial">{tr(lang, 'Good activewear should feel like it already knows you.', 'يجب أن تشعرك الملابس الرياضية الجيدة بأنها تعرفك.')}</h2><div><p>{tr(lang, 'ALIGN is a contemporary activewear brand designed to complement every body. Combining flattering silhouettes, premium fabrics and effortless comfort, we create elevated essentials that transition seamlessly from workouts to everyday life.', 'ALIGN علامة ملابس رياضية معاصرة صُممت لتناسب كل الأجسام. نجمع بين القصات الجذابة والأقمشة الفاخرة والراحة اليومية لنصنع أساسيات أنيقة تنتقل بسلاسة من التمرين إلى الحياة اليومية.')}</p><p>{tr(lang, 'We believe confidence begins with feeling comfortable in what you wear. Every piece is designed with intention, balancing functionality, quality and timeless style.', 'نؤمن أن الثقة تبدأ بالشعور بالراحة فيما ترتديه. صُممت كل قطعة بعناية لتوازن بين العملية والجودة والأناقة الخالدة.')}</p></div></section><section className="about-values"><p className="eyebrow light">WHAT WE BELIEVE</p><h2 className="editorial">{tr(lang, 'The feeling comes first.', 'الإحساس يأتي أولاً.')}</h2><div className="values-grid"><Benefit title={tr(lang, 'Confidence in every movement', 'ثقة في كل حركة')} copy="" icon="01" /><Benefit title={tr(lang, 'Comfort without compromise', 'راحة بلا تنازل')} copy="" icon="02" /><Benefit title={tr(lang, 'Thoughtfully designed fits', 'قصات مدروسة')} copy="" icon="03" /><Benefit title={tr(lang, 'Elevated everyday essentials', 'أساسيات يومية راقية')} copy="" icon="04" /></div></section><section className="about-last"><p className="eyebrow">FIND YOUR ALIGN</p><h2 className="editorial">{tr(lang, 'The best version is the one that feels like you.', 'أفضل إطلالة هي التي تشبهك.')}</h2><Link className="button button-navy" href="/collection/women">{tr(lang, 'Explore ALIGN', 'اكتشف ALIGN')} <ArrowUpRight size={15} /></Link></section><section className="about-details"><details id="faq"><summary>FAQs <ChevronDown size={15} /></summary><p>Need a hand finding your fit? Open the ALIGN Assistant or email hello@alignwear.com. We’re happy to help.</p></details><details id="shipping"><summary>{tr(lang, 'Shipping & returns', 'الشحن والإرجاع')} <ChevronDown size={15} /></summary><p>Complimentary worldwide shipping on orders over $120. Most orders arrive in 4–7 business days. Return unworn pieces within 30 days.</p></details><details id="size"><summary>{tr(lang, 'Size guide', 'دليل المقاسات')} <ChevronDown size={15} /></summary><p>Women’s styles run XS–XL. Men’s and unisex styles run XS–XXL. For a more relaxed fit, size up.</p></details><details id="privacy"><summary>Privacy & terms <ChevronDown size={15} /></summary><p>This storefront is a client-side demonstration. It does not process payments or send personal details to a server.</p></details></section></div>;
+}
+
+function SearchOverlay({ close }: { close: () => void }) {
+  const { lang } = useShop();
+  const [query, setQuery] = useState('');
+  const results = products.filter((p) => `${p.name} ${p.ar} ${p.category} ${p.colors.join(' ')}`.toLowerCase().includes(query.toLowerCase())).slice(0, 6);
+  useEffect(() => { const listener = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; window.addEventListener('keydown', listener); return () => window.removeEventListener('keydown', listener); }, [close]);
+  return <div className="modal-backdrop search-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}><section className="search-panel" role="dialog" aria-label="Product search"><div className="search-top"><Search size={20} /><input autoFocus aria-label="Search products" placeholder={tr(lang, 'Search pieces, colours, categories…', 'ابحث عن القطع أو الألوان أو الفئات...')} value={query} onChange={(e) => setQuery(e.target.value)} /><button className="icon-button" aria-label="Close search" onClick={close}><X size={19} /></button></div><div className="search-content"><p className="eyebrow">{query ? `${results.length} ${tr(lang, 'MATCHING PIECES', 'قطع مطابقة')}` : tr(lang, 'A GOOD PLACE TO START', 'بداية جيدة')}</p>{query ? results.length ? results.map((p) => <Link href={`/product/${p.slug}`} onClick={close} className="search-result" key={p.id}><img src={p.image} alt={p.name} /><span>{lang === 'ar' ? p.ar : p.name}<small>{p.category} · {money(p.price)}</small></span><ArrowUpRight size={16} /></Link>) : <div className="search-empty"><h3>{tr(lang, 'No pieces found.', 'لم يتم العثور على قطع.')}</h3><p>{tr(lang, 'Try “navy”, “legging” or “tee”.', 'جرّب البحث عن كحلي أو ليغينغ أو تيشيرت.')}</p><div>{products.slice(0, 3).map((p) => <Link key={p.id} href={`/product/${p.slug}`} onClick={close}>{p.name}</Link>)}</div></div> : <div className="search-suggestions">{['leggings','navy','everyday','new arrivals'].map((word) => <button key={word} onClick={() => setQuery(word)}>{word} <ArrowUpRight size={13} /></button>)}</div>}</div></section></div>;
+}
+
+function Assistant() {
+  const { lang } = useShop();
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<{ from: 'assistant' | 'you'; text: string; ids?: string[] }[]>([]);
+  const prompts = lang === 'ar' ? ['ساعدني في اختيار المقاس', 'نسق لي إطلالة متناسقة', 'اعرض ملابس باللون الأزرق السماوي', 'اقترح إطلالة بأقل من 100 دولار'] : ['Help me find my perfect fit.', 'Build me a matching outfit.', 'Show me baby blue activewear.', 'Recommend an outfit under $100.'];
+  const respond = (text: string) => {
+    const lower = text.toLowerCase();
+    let matches = products.filter((p) => lower.includes('blue') || lower.includes('سماوي') ? p.colors.includes('Baby Blue') : lower.includes('men') || lower.includes('رجال') ? p.category === 'men' : lower.includes('under') || lower.includes('100') || lower.includes('أقل') ? p.price < 55 : lower.includes('everyday') || lower.includes('يومي') ? p.category === 'unisex' : p.flag === 'BESTSELLER');
+    if (lower.includes('outfit') || lower.includes('matching') || lower.includes('إطلالة')) matches = [products[0], products[1]];
+    const textReply = lower.includes('size') || lower.includes('مقاس') ? tr(lang, 'Our pieces have a close, comfortable fit. Between sizes? We suggest sizing up. Most women’s styles run XS–XL; men’s and unisex styles XS–XXL.', 'قصاتنا قريبة ومريحة. إذا كنت بين مقاسين، ننصح بالمقاس الأكبر. مقاسات النساء XS–XL والرجال والقطع المشتركة XS–XXL.') : lower.includes('shipping') || lower.includes('شحن') ? tr(lang, 'We offer complimentary shipping on orders over $120, with easy 30-day returns.', 'نوفر شحناً مجانياً للطلبات فوق 120 دولاراً وإرجاعاً سهلاً خلال 30 يوماً.') : tr(lang, 'Here are a few ALIGN pieces from our catalog that might feel right for you.', 'إليك بعض قطع ALIGN من مجموعتنا التي قد تناسبك.');
+    setMessages((old) => [...old, { from: 'you', text }, { from: 'assistant', text: textReply, ids: matches.slice(0, 3).map((p) => p.id) }]);
+    setInput('');
+  };
+  return <><button className="assistant-launch" onClick={() => setOpen(!open)} aria-label={open ? 'Close ALIGN Assistant' : 'Open ALIGN Assistant'}>{open ? <X size={19} /> : <><Sparkles size={17} /><span>ALIGN Assistant</span></>}</button>{open && <section className="assistant-panel" aria-label="ALIGN Assistant demo"><header><div className="assistant-icon"><Sparkles size={16} /></div><div><strong>ALIGN Assistant</strong><small>Catalog demo · no AI service connected</small></div><button aria-label="Close assistant" onClick={() => setOpen(false)}><X size={17} /></button></header><div className="assistant-messages"><div className="assistant-intro"><span className="eyebrow">HERE TO HELP</span><p>{tr(lang, 'Tell me what you’re looking for. I’ll find a fit from the ALIGN catalog.', 'أخبرني عمّا تبحث عنه وسأقترح لك قطعاً من مجموعة ALIGN.')}</p></div>{messages.map((m, i) => <div className={`chat-message ${m.from}`} key={i}><p>{m.text}</p>{m.ids?.map((id) => { const p = products.find((x) => x.id === id); return p ? <Link key={id} href={`/product/${p.slug}`} onClick={() => setOpen(false)}>{p.name} · {money(p.price)} <ArrowUpRight size={12} /></Link> : null; })}</div>)}{!messages.length && <div className="assistant-prompts">{prompts.map((p) => <button key={p} onClick={() => respond(p)}>{p}<ArrowRight size={13} /></button>)}</div>}</div><form className="assistant-input" onSubmit={(e) => { e.preventDefault(); if (input.trim()) respond(input); }}><input value={input} onChange={(e) => setInput(e.target.value)} placeholder={tr(lang, 'Ask ALIGN Assistant…', 'اسأل مساعد ALIGN...')} /><button aria-label="Send message" disabled={!input.trim()}><Send size={16} /></button></form></section>}</>;
+}
+
+function NotFound() {
+  const { lang } = useShop();
+  return <div className="page-wrap not-found"><p className="eyebrow">404 / OUT OF ALIGNMENT</p><h1 className="editorial">{tr(lang, 'This page wandered off.', 'هذه الصفحة غير متاحة.')}</h1><Link className="button button-navy" href="/">{tr(lang, 'Return home', 'العودة للرئيسية')} <ArrowLeft size={15} /></Link></div>;
+}
+
+export default App;

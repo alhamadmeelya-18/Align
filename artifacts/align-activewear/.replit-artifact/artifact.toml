@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "ALIGN Activewear"
+description = "A bilingual premium activewear storefront with curated collections, persistent shopping bag and wishlist, product search, a catalog-based shopping assistant, and demonstration checkout."
+version = "1.0.0"
+id = "artifacts/align-activewear"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18748
+
+[services.development]
+run = "pnpm --filter @workspace/align-activewear run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/align-activewear", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/align-activewear/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18748"
+BASE_PATH = "/"
