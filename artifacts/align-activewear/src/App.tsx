@@ -67,8 +67,9 @@ const imageFiles: Record<string, Record<string, string>> = {
   p11: { 'Midnight Navy': 'sculpt-tank-navy', 'Baby Blue': 'sculpt-tank-blue', 'Deep Burgundy': 'sculpt-tank-burgundy' },
   p12: { 'Midnight Navy': 'everyday-jogger-navy', 'Baby Blue': 'everyday-jogger-blue', 'Deep Burgundy': 'everyday-jogger-burgundy' },
 };
-const imageFor = (product: Product, color = 'Midnight Navy') => `/images/products-covered/${imageFiles[product.id]?.[color] || imageFiles[product.id]?.['Midnight Navy']}.jpg`;
-const detailImageFor = (product: Product, color = 'Midnight Navy') => imageFor(product, color);
+const defaultColorFor = (product: Product) => palette[(Number(product.id.slice(1)) - 1) % palette.length]?.name ?? palette[0].name;
+const imageFor = (product: Product, color = defaultColorFor(product)) => `/images/products-covered/${imageFiles[product.id]?.[color] || imageFiles[product.id]?.['Midnight Navy']}.jpg`;
+const detailImageFor = (product: Product, color = defaultColorFor(product)) => imageFor(product, color);
 
 function App() {
   const [lang, setLangState] = useState<'en' | 'ar'>(() => saved('align-language', 'en'));
@@ -91,7 +92,7 @@ function App() {
     changeLine: (index, amount) => setCart((old) => old.map((x, i) => i === index ? { ...x, quantity: Math.max(1, x.quantity + amount) } : x)),
     removeLine: (index) => setCart((old) => old.filter((_, i) => i !== index)),
     clearCart: () => setCart([]),
-    openBag: () => setDrawer(true), openQuick: (product, color = 'Midnight Navy') => setQuick({ product, color }), toast: setNotice,
+    openBag: () => setDrawer(true), openQuick: (product, color = defaultColorFor(product)) => setQuick({ product, color }), toast: setNotice,
   };
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   return (
@@ -182,9 +183,9 @@ function Newsletter() {
   </form>;
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, initialColor }: { product: Product; initialColor?: string }) {
   const { lang, wishlist, toggleWish, openQuick } = useShop();
-  const [color, setColor] = useState('Midnight Navy');
+  const [color, setColor] = useState(() => initialColor ?? defaultColorFor(product));
   return <article className="product-card" data-testid={`card-product-${product.id}`}>
     <div className="product-image-wrap">
       <Link href={`/product/${product.slug}?color=${encodeURIComponent(color)}`} className="product-image-link"><img className="product-primary-image" src={imageFor(product, color)} alt={`${product.name} in ${color}`} loading="lazy" /><img className="product-alt-image" src={detailImageFor(product, color)} alt="" loading="lazy" /></Link>
@@ -197,10 +198,10 @@ function ProductCard({ product }: { product: Product }) {
   </article>;
 }
 
-function ProductGrid({ items }: { items: Product[] }) {
+function ProductGrid({ items, initialColor }: { items: Product[]; initialColor?: string }) {
   const { lang } = useShop();
   if (items.length === 0) return <div className="empty-state"><span className="empty-mark">A.</span><h3>{tr(lang, 'Nothing in this edit just yet.', 'لا توجد منتجات في هذا الاختيار حالياً.')}</h3><p>{tr(lang, 'Try widening your filters or explore the full collection.', 'جرّب توسيع خياراتك أو استكشف المجموعة كاملة.')}</p></div>;
-  return <div className="product-grid">{items.map((item) => <ProductCard key={item.id} product={item} />)}</div>;
+  return <div className="product-grid">{items.map((item) => <ProductCard key={`${item.id}-${initialColor ?? 'default'}`} product={item} initialColor={initialColor} />)}</div>;
 }
 
 function HomePage() {
@@ -225,7 +226,7 @@ function HomePage() {
     </section>
     <section className="section bestseller-section"><SectionHead eyebrow="THE PIECES YOU COME BACK TO" title={tr(lang, 'The good things, on repeat.', 'قطعك المفضلة، دائماً.')} action={tr(lang, 'Shop bestsellers', 'تسوق الأكثر مبيعاً')} href="/collection/bestsellers" /><ProductGrid items={bestsellers} /></section>
     <section className="campaign-panel"><div className="campaign-copy"><p className="eyebrow light">ALIGN, IN YOUR ELEMENT</p><h2 className="editorial">{tr(lang, 'YOUR BODY.<br />YOUR MOVEMENT.<br />YOUR ALIGN.', 'جسدك.<br />حركتك.<br />اختيارك.')}</h2><p>{tr(lang, 'The things you reach for, in the fits that let you be fully yourself. Made for the studio, the street and the in-between.', 'قطع تختارينها بقصات تمنحك مساحة لتكوني كما أنت. للاستوديو والشارع وكل ما بينهما.')}</p><Link className="button button-light" href="/collection/new-arrivals">{tr(lang, 'Discover the edit', 'اكتشف المجموعة')} <ArrowUpRight size={16} /></Link></div><div className="campaign-image"><img src="/images/women-editorial.jpg" alt="ALIGN fitted performance set" /><span className="image-caption">FORM, IN MOTION — 001</span></div></section>
-    <section className="section color-section"><SectionHead eyebrow="A SHADE FOR EVERY MOOD" title={tr(lang, 'Find your colour.', 'اختر لونك.')} /><div className="color-picker">{palette.map((p) => <button key={p.name} className={`color-choice ${color === p.name ? 'active' : ''}`} onClick={() => setColor(p.name)}><span style={{ background: p.hex }} />{lang === 'ar' ? p.ar : p.name}<ArrowUpRight size={14} /></button>)}</div><ProductGrid items={colorProducts} /></section>
+     <section className="section color-section"><SectionHead eyebrow="A SHADE FOR EVERY MOOD" title={tr(lang, 'Find your colour.', 'اختر لونك.')} /><div className="color-picker">{palette.map((p) => <button key={p.name} className={`color-choice ${color === p.name ? 'active' : ''}`} onClick={() => setColor(p.name)}><span style={{ background: p.hex }} />{lang === 'ar' ? p.ar : p.name}<ArrowUpRight size={14} /></button>)}</div><ProductGrid items={colorProducts} initialColor={color} /></section>
     <VideoPoster />
     <section className="style-strip"><div className="style-quote"><span className="eyebrow">{tr(lang, 'ONE LOOK, TWO WAYS', 'إطلالة واحدة، بطريقتين')}</span><h2 className="editorial">{tr(lang, 'A set that keeps<br />up with you.', 'تنسيق يواكب<br />خطواتك.')}</h2><p>{tr(lang, 'Build your own uniform. Start with a foundation, then make it yours.', 'ابدأ بتنسيقك الخاص. اختر القطعة الأساسية ثم أضف لمستك.')}</p><Link className="text-link" href="/collection/women">{tr(lang, 'Explore the pairings', 'استكشف التنسيقات')} <ArrowRight size={16} /></Link></div><img src="/images/men-editorial.jpg" alt={tr(lang, 'A movement-ready ALIGN look', 'إطلالة ALIGN جاهزة للحركة')} loading="lazy" /><div className="style-product"><span className="eyebrow">{tr(lang, 'THE EVERYDAY SET', 'تنسيق يومي')}</span><h3>{tr(lang, 'Comfort, considered.', 'راحة بكل تفاصيلها.')}</h3>{[products[0], products[1]].map((product) => <div className="look-item" key={product.id}><Link href={`/product/${product.slug}`}>{lang === 'ar' ? product.ar : product.name}<span>{money(product.price)}</span></Link><button onClick={() => openQuick(product)}>{tr(lang, 'Choose size & add', 'اختر المقاس وأضف')}</button></div>)}<Link className="button button-navy" href="/collection/bestsellers">{tr(lang, 'Shop the look', 'تسوق الإطلالة')} <ArrowUpRight size={15} /></Link></div></section>
     <section className="benefits"><Benefit title={tr(lang, 'Premium fabrics', 'أقمشة فاخرة')} copy={tr(lang, 'Soft to the touch. Built to last.', 'ناعمة الملمس. مصممة لتدوم.')} icon="01" /><Benefit title={tr(lang, 'Flattering fits', 'قصات جذابة')} copy={tr(lang, 'Thoughtful lines, made for you.', 'تفاصيل مدروسة، صُنعت لك.')} icon="02" /><Benefit title={tr(lang, 'Everyday comfort', 'راحة يومية')} copy={tr(lang, 'From first stretch to last stop.', 'من أول حركة إلى آخر محطة.')} icon="03" /><Benefit title={tr(lang, 'Worldwide shipping', 'شحن حول العالم')} copy={tr(lang, 'A good fit knows no borders.', 'الإطلالة المميزة بلا حدود.')} icon="04" /></section>
@@ -289,7 +290,7 @@ function ProductPage() {
   const product = products.find((p) => p.slug === params.slug);
   const [size, setSize] = useState('');
   const initialColor = new URLSearchParams(window.location.search).get('color');
-  const [color, setColor] = useState(() => palette.find((entry) => entry.name === initialColor)?.name || 'Midnight Navy');
+  const [color, setColor] = useState(() => palette.find((entry) => entry.name === initialColor)?.name || (product ? defaultColorFor(product) : palette[0].name));
   const [quantity, setQuantity] = useState(1);
   const [zoom, setZoom] = useState(false);
   const [sizeGuide, setSizeGuide] = useState(false);
@@ -389,9 +390,9 @@ function SearchOverlay({ close }: { close: () => void }) {
   const { lang } = useShop();
   const [query, setQuery] = useState('');
   const results = products.filter((p) => `${p.name} ${p.ar} ${p.category} ${p.colors.join(' ')}`.toLowerCase().includes(query.toLowerCase())).slice(0, 6);
-  const resultColor = palette.find((entry) => query.toLowerCase().includes(entry.name.toLowerCase()) || query.toLowerCase().includes(entry.key))?.name || 'Midnight Navy';
+  const resultColor = palette.find((entry) => query.toLowerCase().includes(entry.name.toLowerCase()) || query.toLowerCase().includes(entry.key))?.name;
   useEffect(() => { const listener = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; window.addEventListener('keydown', listener); return () => window.removeEventListener('keydown', listener); }, [close]);
-  return <div className="modal-backdrop search-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}><section className="search-panel" role="dialog" aria-label="Product search"><div className="search-top"><Search size={20} /><input autoFocus aria-label="Search products" placeholder={tr(lang, 'Search pieces, colours, categories…', 'ابحث عن القطع أو الألوان أو الفئات...')} value={query} onChange={(e) => setQuery(e.target.value)} /><button className="icon-button" aria-label="Close search" onClick={close}><X size={19} /></button></div><div className="search-content"><p className="eyebrow">{query ? `${results.length} ${tr(lang, 'MATCHING PIECES', 'قطع مطابقة')}` : tr(lang, 'A GOOD PLACE TO START', 'بداية جيدة')}</p>{query ? results.length ? results.map((p) => <Link href={`/product/${p.slug}?color=${encodeURIComponent(resultColor)}`} onClick={close} className="search-result" key={p.id}><img src={imageFor(p, resultColor)} alt={`${p.name} in ${resultColor}`} /><span>{lang === 'ar' ? p.ar : p.name}<small>{p.category} · {money(p.price)}</small></span><ArrowUpRight size={16} /></Link>) : <div className="search-empty"><h3>{tr(lang, 'No pieces found.', 'لم يتم العثور على قطع.')}</h3><p>{tr(lang, 'Try “navy”, “legging” or “tee”.', 'جرّب البحث عن كحلي أو ليغينغ أو تيشيرت.')}</p><div>{products.slice(0, 3).map((p) => <Link key={p.id} href={`/product/${p.slug}`} onClick={close}>{p.name}</Link>)}</div></div> : <div className="search-suggestions">{['leggings','navy','everyday','new arrivals'].map((word) => <button key={word} onClick={() => setQuery(word)}>{word} <ArrowUpRight size={13} /></button>)}</div>}</div></section></div>;
+  return <div className="modal-backdrop search-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}><section className="search-panel" role="dialog" aria-label="Product search"><div className="search-top"><Search size={20} /><input autoFocus aria-label="Search products" placeholder={tr(lang, 'Search pieces, colours, categories…', 'ابحث عن القطع أو الألوان أو الفئات...')} value={query} onChange={(e) => setQuery(e.target.value)} /><button className="icon-button" aria-label="Close search" onClick={close}><X size={19} /></button></div><div className="search-content"><p className="eyebrow">{query ? `${results.length} ${tr(lang, 'MATCHING PIECES', 'قطع مطابقة')}` : tr(lang, 'A GOOD PLACE TO START', 'بداية جيدة')}</p>{query ? results.length ? results.map((p) => { const color = resultColor ?? defaultColorFor(p); return <Link href={`/product/${p.slug}?color=${encodeURIComponent(color)}`} onClick={close} className="search-result" key={p.id}><img src={imageFor(p, color)} alt={`${p.name} in ${color}`} /><span>{lang === 'ar' ? p.ar : p.name}<small>{p.category} · {money(p.price)}</small></span><ArrowUpRight size={16} /></Link>; }) : <div className="search-empty"><h3>{tr(lang, 'No pieces found.', 'لم يتم العثور على قطع.')}</h3><p>{tr(lang, 'Try “navy”, “legging” or “tee”.', 'جرّب البحث عن كحلي أو ليغينغ أو تيشيرت.')}</p><div>{products.slice(0, 3).map((p) => <Link key={p.id} href={`/product/${p.slug}`} onClick={close}>{p.name}</Link>)}</div></div> : <div className="search-suggestions">{['leggings','navy','everyday','new arrivals'].map((word) => <button key={word} onClick={() => setQuery(word)}>{word} <ArrowUpRight size={13} /></button>)}</div>}</div></section></div>;
 }
 
 function Assistant() {
