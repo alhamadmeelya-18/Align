@@ -1,0 +1,113 @@
+.align-preview.align-palette-rich {
+  --navy: #14243d;
+  --baby-blue: #bfddf2;
+  --burgundy: #702638;
+  --ivory: #f6f4ef;
+  --line: rgba(20, 36, 61, 0.18);
+}
+
+.align-palette-rich .announcement {
+  background: var(--burgundy);
+}
+
+.align-palette-rich .announcement span {
+  color: var(--baby-blue);
+}
+
+.align-palette-rich .site-header {
+  background: rgba(191, 221, 242, 0.32);
+  border-bottom-color: rgba(20, 36, 61, 0.22);
+}
+
+.align-palette-rich .wordmark {
+  color: var(--navy);
+}
+
+.align-palette-rich .main-nav a:hover,
+.align-palette-rich .product-name:hover {
+  color: var(--burgundy);
+}
+
+.align-palette-rich .collection-intro {
+  position: relative;
+}
+
+.align-palette-rich .collection-intro::after {
+  display: block;
+  width: 74px;
+  height: 2px;
+  margin: 27px auto 0;
+  background: linear-gradient(90deg, var(--baby-blue) 0 50%, var(--burgundy) 50% 100%);
+  content: "";
+}
+
+.align-palette-rich .eyebrow {
+  color: var(--burgundy);
+}
+
+.align-palette-rich .collection-intro h1 {
+  color: var(--navy);
+}
+
+.align-palette-rich .collection-toolbar {
+  border-top-color: rgba(112, 38, 56, 0.4);
+  border-bottom-color: rgba(20, 36, 61, 0.24);
+}
+
+.align-palette-rich .filter-toggle:hover,
+.align-palette-rich .sort-select:focus-within {
+  color: var(--burgundy);
+}
+
+.align-palette-rich .product-image-wrap {
+  background: rgba(191, 221, 242, 0.45);
+}
+
+.align-palette-rich .product-flag {
+  background: var(--baby-blue);
+  color: var(--navy);
+}
+
+.align-palette-rich .heart-button {
+  background: rgba(246, 244, 239, 0.94);
+  color: var(--burgundy);
+}
+
+.align-palette-rich .heart-button:hover {
+  background: var(--burgundy);
+  color: var(--ivory);
+}
+
+.align-palette-rich .quick-button {
+  background: rgba(20, 36, 61, 0.95);
+  color: var(--ivory);
+}
+
+.align-palette-rich .product-swatches button {
+  border-color: rgba(20, 36, 61, 0.32);
+}
+
+.align-palette-rich .product-swatches button.selected {
+  outline: 1px solid var(--burgundy);
+}
+
+.align-palette-rich .footer {
+  background: var(--navy);
+  box-shadow: inset 0 3px 0 var(--baby-blue);
+}
+
+.align-palette-rich .footer-logo {
+  color: var(--baby-blue);
+}
+
+.align-palette-rich .footer-links strong {
+  color: var(--baby-blue);
+}
+
+.align-palette-rich .footer-links a:hover {
+  color: var(--baby-blue);
+}
+
+.align-palette-rich .footer-bottom {
+  border-top-color: rgba(191, 221, 242, 0.34);
+}
