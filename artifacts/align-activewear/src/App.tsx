@@ -34,6 +34,7 @@ const products: Product[] = [
   { id: 'p10', slug: 'contour-zip', name: 'The Contour Zip', ar: 'جاكيت كونتور بسحاب', description: 'A slim, streamlined zip-up layer with subtle shaping and a clean finish.', arDescription: 'جاكيت بسحاب بقصة انسيابية وتفاصيل تشكيل ناعمة.', price: 65, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', fabric: 'Stretch interlock · 74% nylon, 26% elastane', care: 'Cold wash. Zip before washing.' },
   { id: 'p11', slug: 'sculpt-tank', name: 'The Sculpt Tank', ar: 'توب سكلبت', description: 'A fitted tank with clean lines and a flattering shape through the chest and upper body.', arDescription: 'توب بقصة محددة وخطوط نقية تبرز الجزء العلوي من الجسم.', price: 30, category: 'men', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', fabric: 'Soft performance rib · 92% cotton, 8% elastane', care: 'Cold wash. Air dry.' },
   { id: 'p12', slug: 'everyday-jogger', name: 'The Everyday Jogger', ar: 'بنطال إيفريداي جوغر', description: 'Relaxed, straight-leg joggers in a soft cotton blend. An adjustable drawstring and an easy, oversized fit make these your everyday uniform.', arDescription: 'بنطال بقصة مستقيمة ومريحة من مزيج قطني ناعم، مع رباط خصر قابل للتعديل.', price: 55, category: 'unisex', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/men-editorial.jpg', flag: 'BESTSELLER', fabric: 'Premium cotton blend · 80% cotton, 20% recycled polyester', care: 'Wash at 30°C inside out. Do not tumble dry.' },
+  { id: 'p13', slug: 'everyday-hoodie', name: 'The Everyday Hoodie', ar: 'هودي إيفريداي', description: 'A relaxed pullover hoodie in brushed fleece, made to pair with the Everyday Jogger. Finished with a drawstring hood, kangaroo pocket and easy layering fit.', arDescription: 'هودي مريح من قماش ناعم، ينسجم مع بنطال إيفريداي جوغر، بقبعة برباط وجيب أمامي وقصة مناسبة للارتداء بطبقات.', price: 68, category: 'unisex', colors: ['Midnight Navy', 'Baby Blue', 'Deep Burgundy'], sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], image: '/images/products-covered/everyday-hoodie-navy.jpg', flag: 'NEW', fabric: 'Brushed fleece · 80% cotton, 20% recycled polyester', care: 'Cold wash inside out. Tumble dry low.' },
 ];
 
 type AppState = {
@@ -66,10 +67,25 @@ const imageFiles: Record<string, Record<string, string>> = {
   p10: { 'Midnight Navy': 'contour-zip-navy', 'Baby Blue': 'contour-zip-blue', 'Deep Burgundy': 'contour-zip-burgundy' },
   p11: { 'Midnight Navy': 'sculpt-tank-navy', 'Baby Blue': 'sculpt-tank-blue', 'Deep Burgundy': 'sculpt-tank-burgundy' },
   p12: { 'Midnight Navy': 'everyday-jogger-navy', 'Baby Blue': 'everyday-jogger-blue', 'Deep Burgundy': 'everyday-jogger-burgundy' },
+  p13: { 'Midnight Navy': 'everyday-hoodie-navy', 'Baby Blue': 'everyday-hoodie-blue', 'Deep Burgundy': 'everyday-hoodie-burgundy' },
 };
 const defaultColorFor = (product: Product) => palette[(Number(product.id.slice(1)) - 1) % palette.length]?.name ?? palette[0].name;
 const imageFor = (product: Product, color = defaultColorFor(product)) => `/images/products-covered/${imageFiles[product.id]?.[color] || imageFiles[product.id]?.['Midnight Navy']}.jpg`;
 const detailImageFor = (product: Product, color = defaultColorFor(product)) => imageFor(product, color);
+const collectionBannerImages: Record<string, string> = {
+  women: '/images/women-editorial.jpg',
+  men: '/images/men-editorial.jpg',
+  unisex: '/images/products-covered/everyday-hoodie-burgundy.jpg',
+  'new-arrivals': '/images/products-covered/contour-jacket-blue.jpg',
+  bestsellers: '/images/align-campaign.jpg',
+};
+const collectionBannerLabels: Record<string, { en: string; ar: string }> = {
+  women: { en: 'FORM & FUNCTION · 01', ar: 'أناقة وأداء · 01' },
+  men: { en: 'MOVE FREELY · 02', ar: 'تحرك بحرية · 02' },
+  unisex: { en: 'EVERYDAY, ELEVATED · 03', ar: 'كل يوم، بأسلوب أرقى · 03' },
+  'new-arrivals': { en: 'FRESH FROM THE STUDIO', ar: 'وصل حديثاً من الاستوديو' },
+  bestsellers: { en: 'THE PIECES YOU COME BACK TO', ar: 'قطعك المفضلة دائماً' },
+};
 
 function App() {
   const [lang, setLangState] = useState<'en' | 'ar'>(() => saved('align-language', 'en'));
@@ -169,7 +185,7 @@ function Footer() {
       <div className="footer-links"><strong>{tr(lang, 'Explore', 'اكتشف')}</strong><Link href="/collection/women">{tr(lang, 'Women', 'نساء')}</Link><Link href="/collection/men">{tr(lang, 'Men', 'رجال')}</Link><Link href="/collection/unisex">{tr(lang, 'Unisex', 'للجميع')}</Link></div>
       <div className="footer-links"><strong>{tr(lang, 'The details', 'التفاصيل')}</strong><Link href="/about">{tr(lang, 'About ALIGN', 'عن ALIGN')}</Link><a href="mailto:hello@alignwear.com">Contact us</a><Link href="/about#faq">FAQs</Link><Link href="/about#shipping">{tr(lang, 'Shipping & returns', 'الشحن والإرجاع')}</Link><Link href="/about#size">{tr(lang, 'Size guide', 'دليل المقاسات')}</Link><Link href="/about#privacy">Privacy & terms</Link></div>
       <Newsletter />
-    </div><div className="footer-bottom"><span>© 2025 ALIGN Studio</span><span>{tr(lang, 'Made for the way you move.', 'صُنعت لتناسب حركتك.')}</span><button className="footer-language" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{lang === 'en' ? 'EN / AR' : 'AR / EN'}</button><div className="social-links"><a href="https://instagram.com" aria-label="Instagram">IG</a><a href="https://pinterest.com" aria-label="Pinterest">PI</a></div></div>
+    </div><div className="footer-bottom"><span>© 2026 ALIGN Studio</span><span>{tr(lang, 'Made for the way you move.', 'صُنعت لتناسب حركتك.')}</span><button className="footer-language" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{lang === 'en' ? 'EN / AR' : 'AR / EN'}</button><div className="social-links"><a href="https://instagram.com" aria-label="Instagram">IG</a><a href="https://pinterest.com" aria-label="Pinterest">PI</a></div></div>
   </footer>;
 }
 
@@ -214,14 +230,14 @@ function HomePage() {
       <img className="hero-image" src="/images/align-campaign.jpg" alt="ALIGN campaign, two athletes in elevated activewear" />
       <div className="hero-shade" />
       <div className="hero-copy reveal"><p className="eyebrow light">{tr(lang, 'A new way to move', 'طريقة جديدة للحركة')}</p><h1 className="editorial">ALIGN</h1><p className="hero-slogan">{tr(lang, 'Designed to flatter. Made to move.', 'صُممت لتبرز جمالك، وصُنعت لتواكب حركتك.')}</p><p className="hero-sub">{tr(lang, 'Premium comfort. Effortless confidence.', 'راحة فاخرة. وثقة بلا تكلف.')}</p><div className="hero-ctas"><Link className="button button-light" href="/collection/women">{tr(lang, 'Shop women', 'تسوقي النساء')} <ArrowUpRight size={16} /></Link><Link className="button button-outline-light" href="/collection/men">{tr(lang, 'Shop men', 'تسوق الرجال')} <ArrowUpRight size={16} /></Link></div></div>
-      <div className="hero-index">01 <span>/</span> 04</div><div className="hero-caption">{tr(lang, 'The form collection · 2025', 'مجموعة فورم · 2025')}</div>
+      <div className="hero-index">01 <span>/</span> 04</div><div className="hero-caption">{tr(lang, 'The form collection · 2026', 'مجموعة فورم · 2026')}</div>
     </section>
     <div className="marquee-note"><span>FIT THAT FEELS LIKE YOU</span><i>·</i><span>MADE TO MOVE</span><i>·</i><span>FIT THAT FEELS LIKE YOU</span></div>
     <section className="section collection-section"><SectionHead eyebrow="THE ALIGN EDIT" title={tr(lang, 'Made for every version of you.', 'مصممة لكل نسخة منك.')} action={tr(lang, 'Explore all', 'استكشف الكل')} href="/collection/new-arrivals" />
       <div className="collection-tiles">
         <CollectionTile title={tr(lang, 'Women', 'نساء')} subtitle="01 — FORM & FUNCTION" href="/collection/women" image="/images/women-editorial.jpg" />
         <CollectionTile title={tr(lang, 'Men', 'رجال')} subtitle="02 — MOVE FREELY" href="/collection/men" image="/images/men-editorial.jpg" />
-        <CollectionTile title={tr(lang, 'Unisex', 'للجميع')} subtitle="03 — EVERYDAY, ELEVATED" href="/collection/unisex" image="/images/men-editorial.jpg" />
+        <CollectionTile title={tr(lang, 'Unisex', 'للجميع')} subtitle="03 — EVERYDAY, ELEVATED" href="/collection/unisex" image="/images/products-covered/everyday-hoodie-navy.jpg" />
       </div>
     </section>
     <section className="section bestseller-section"><SectionHead eyebrow="THE PIECES YOU COME BACK TO" title={tr(lang, 'The good things, on repeat.', 'قطعك المفضلة، دائماً.')} action={tr(lang, 'Shop bestsellers', 'تسوق الأكثر مبيعاً')} href="/collection/bestsellers" /><ProductGrid items={bestsellers} /></section>
@@ -238,7 +254,8 @@ function SectionHead({ eyebrow, title, action, href }: { eyebrow: string; title:
   return <div className="section-head"><div><p className="eyebrow">{eyebrow}</p><h2 className="editorial">{title}</h2></div>{action && href && <Link className="text-link" href={href}>{action}<ArrowUpRight size={15} /></Link>}</div>;
 }
 function CollectionTile({ title, subtitle, href, image }: { title: string; subtitle: string; href: string; image: string }) {
-  return <Link href={href} className="collection-tile"><img src={image} alt={`${title} ALIGN activewear collection`} loading="lazy" /><span className="tile-overline">{subtitle}</span><span className="tile-title editorial">{title}</span><span className="tile-arrow"><ArrowUpRight size={18} /></span></Link>;
+  const category = href.split('/').pop() || 'collection';
+  return <Link href={href} className={`collection-tile collection-tile-${category}`}><img src={image} alt={`${title} ALIGN activewear collection`} loading="lazy" /><span className="tile-overline">{subtitle}</span><span className="tile-title editorial">{title}</span><span className="tile-arrow"><ArrowUpRight size={18} /></span></Link>;
 }
 function Benefit({ title, copy, icon }: { title: string; copy: string; icon: string }) {
   return <div className="benefit"><span>{icon}</span><h3>{title}</h3><p>{copy}</p></div>;
@@ -267,6 +284,8 @@ function CollectionPage() {
   const [filters, setFilters] = useState(false);
   const key = params.collection || 'women';
   const titleMap: Record<string, string> = { women: 'Women', men: 'Men', unisex: 'Unisex', 'new-arrivals': 'New arrivals', bestsellers: 'Bestsellers' };
+  const bannerImage = collectionBannerImages[key] || collectionBannerImages.women;
+  const bannerLabel = collectionBannerLabels[key] || collectionBannerLabels.women;
   const subset = useMemo(() => {
     let list = products.filter((p) => key === 'new-arrivals' ? p.flag === 'NEW' : key === 'bestsellers' ? p.flag === 'BESTSELLER' : p.category === key);
     list = list.filter((p) => (category === 'all' || p.category === category) && (size === 'all' || p.sizes.includes(size)) && (color === 'all' || p.colors.includes(color)) && p.price <= maxPrice && (availability === 'all' || p.colors.length > 0) && `${p.name} ${p.ar} ${p.category} ${p.colors.join(' ')} ${palette.map((entry) => entry.ar).join(' ')}`.toLowerCase().includes(search.toLowerCase()));
@@ -277,7 +296,7 @@ function CollectionPage() {
     return list;
   }, [key, category, size, color, maxPrice, search, sort, availability]);
   const clear = () => { setSearch(''); setCategory('all'); setSize('all'); setColor('all'); setMaxPrice(100); setAvailability('all'); };
-  return <div className="page-wrap collection-page"><div className="collection-intro"><p className="eyebrow">THE ALIGN COLLECTION / 2025</p><h1 className="editorial">{tr(lang, titleMap[key] || 'The collection', key === 'women' ? 'نساء' : key === 'men' ? 'رجال' : key === 'unisex' ? 'للجميع' : key === 'new-arrivals' ? 'وصل حديثاً' : 'الأكثر مبيعاً')}</h1><p>{tr(lang, 'Pieces designed to make movement feel like your own.', 'قطع صُممت لتجعل الحركة جزءاً منك.')}</p></div>
+  return <div className="page-wrap collection-page"><div className={`collection-intro collection-banner collection-banner-${key}`} style={{ backgroundImage: `linear-gradient(90deg, rgba(20,36,61,.86) 0%, rgba(20,36,61,.56) 48%, rgba(20,36,61,.14) 100%), url("${bannerImage}")` }}><div className="collection-banner-copy"><p className="eyebrow">THE ALIGN COLLECTION / 2026</p><h1 className="editorial">{tr(lang, titleMap[key] || 'The collection', key === 'women' ? 'نساء' : key === 'men' ? 'رجال' : key === 'unisex' ? 'للجميع' : key === 'new-arrivals' ? 'وصل حديثاً' : 'الأكثر مبيعاً')}</h1><p>{tr(lang, 'Pieces designed to make movement feel like your own.', 'قطع صُممت لتجعل الحركة جزءاً منك.')}</p></div><span className="collection-banner-note">{tr(lang, bannerLabel.en, bannerLabel.ar)}</span></div>
      <div className="collection-toolbar"><span>{subset.length} {tr(lang, 'pieces', 'قطع')}</span><div className="toolbar-controls"><label className="search-inline"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr(lang, 'Search this collection', 'ابحث في المجموعة')} /></label><button className="filter-toggle" onClick={() => setFilters(!filters)}><SlidersHorizontal size={16} />{tr(lang, 'Filters', 'تصفية')}</button><label className="sort-select">{tr(lang, 'Sort by', 'ترتيب')} <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">{tr(lang, 'Featured', 'مختارة')}</option><option value="newest">{tr(lang, 'Newest', 'الأحدث')}</option><option value="price-asc">{tr(lang, 'Price: low to high', 'السعر: من الأقل للأعلى')}</option><option value="price-desc">{tr(lang, 'Price: high to low', 'السعر: من الأعلى للأقل')}</option><option value="bestsellers">{tr(lang, 'Bestsellers', 'الأكثر مبيعاً')}</option></select></label></div></div>
      <div className="collection-layout">{filters && <aside className="filters-panel"><div className="filter-head"><strong>{tr(lang, 'Refine', 'تصفية النتائج')}</strong><button onClick={clear}>{tr(lang, 'Clear all', 'مسح الكل')}</button></div><label>{tr(lang, 'Category', 'الفئة')}<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{tr(lang, 'All categories', 'كل الفئات')}</option><option value="women">{tr(lang, 'Women', 'نساء')}</option><option value="men">{tr(lang, 'Men', 'رجال')}</option><option value="unisex">{tr(lang, 'Unisex', 'للجميع')}</option></select></label><label>{tr(lang, 'Size', 'المقاس')}<select value={size} onChange={(e) => setSize(e.target.value)}><option value="all">{tr(lang, 'All sizes', 'كل المقاسات')}</option>{['XS','S','M','L','XL','XXL'].map((s) => <option key={s}>{s}</option>)}</select></label><label>{tr(lang, 'Color', 'اللون')}<select value={color} onChange={(e) => setColor(e.target.value)}><option value="all">{tr(lang, 'All colours', 'كل الألوان')}</option>{palette.map((p) => <option key={p.name} value={p.name}>{lang === 'ar' ? p.ar : p.name}</option>)}</select></label><label>{tr(lang, 'Maximum price', 'السعر الأقصى')} <span>${maxPrice}</span><input type="range" min="25" max="100" step="1" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} /></label><label>{tr(lang, 'Availability', 'التوفر')}<select value={availability} onChange={(e) => setAvailability(e.target.value)}><option value="all">{tr(lang, 'Any availability', 'كل حالات التوفر')}</option><option value="in-stock">{tr(lang, 'In stock', 'متوفر')}</option><option value="sold-out">{tr(lang, 'Sold out', 'نفد من المخزون')}</option></select></label><p className="availability-note"><Check size={14} /> {tr(lang, 'All pieces currently available', 'كل القطع متوفرة حالياً')}</p></aside>}<ProductGrid items={subset} /></div>
   </div>;
