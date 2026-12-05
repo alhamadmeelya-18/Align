@@ -872,3 +872,55 @@ html { scroll-padding-top: 82px; }
   .alpine-card-actions a,.alpine-card-actions button { font-size:9px; }
   .alpine-hero .hero-caption { max-width:calc(100% - 44px); font-size:7px; bottom:24px; }
 }
+
+/* ===== Alpine campaign extension: shared snowy surfaces ===== */
+:root { --snow: #F7F9FB; --frost: rgba(191,221,242,.22); --pink-wash: rgba(241,184,200,.18); --ease-alpine: cubic-bezier(.22,.8,.24,1); }
+.dark { --snow: #0f1d31; --frost: rgba(191,221,242,.07); --pink-wash: rgba(241,184,200,.06); }
+.app-frame { background: radial-gradient(1200px 500px at 85% -10%, var(--frost), transparent 70%), hsl(var(--background)); }
+.page-wrap, .about-page { position: relative; }
+.page-wrap::before { content:""; position:absolute; inset:0 0 auto 0; height:220px; pointer-events:none; z-index:-1; background:linear-gradient(180deg,var(--frost),transparent); }
+.collection-intro { border-bottom:1px solid var(--line); background:linear-gradient(115deg,var(--frost),transparent 55%,var(--pink-wash)); }
+.collection-intro::after { content:""; display:block; width:84px; height:3px; margin:22px auto 0; background:linear-gradient(90deg,#BFDDF2 0 40%,#F1B8C8 40% 66%,#702638 66%); }
+.collection-page .collection-banner::after { margin:0; width:auto; }
+.product-image-wrap { background:linear-gradient(180deg,#eef4f8,#dfe8ee); border-radius:2px; }
+.dark .product-image-wrap { background:linear-gradient(180deg,#1b2d47,#142339); }
+.product-image-wrap img, .product-card .quick-button, .heart-button { transition-timing-function: var(--ease-alpine); }
+.product-meta span, .detail-price, .subtotal-row strong, .cart-line strong { color:#702638; }
+.dark .product-meta span, .dark .detail-price { color:#F1B8C8; }
+.product-swatches button { transition:transform .2s var(--ease-alpine); }
+.product-swatches button:hover { transform:scale(1.25); }
+.product-swatches button.selected, .dark .product-swatches button.selected { outline:2px solid #BFDDF2; outline-offset:2px; box-shadow:0 0 0 1px #14243D inset; }
+.product-flag { background:rgba(247,249,251,.92); border-inline-start:2px solid #BFDDF2; }
+.bag-drawer, .search-panel, .modal-card, .assistant-panel { background:linear-gradient(180deg,var(--frost),transparent 240px), hsl(var(--background)); }
+.order-summary, .checkout-summary { background:linear-gradient(160deg,var(--frost),var(--pink-wash)); }
+.confirmation-mark { background:#BFDDF2; color:#14243D; }
+.footer { background:linear-gradient(180deg,#14243D,#0f1c30); position:relative; }
+.footer::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,#BFDDF2 0 34%,#F1B8C8 34% 50%,#702638 50% 67%,#F7F9FB 67%); }
+.button, .text-link, .icon-button { transition: background .25s var(--ease-alpine), color .25s, border-color .25s, transform .2s var(--ease-alpine), opacity .2s; }
+.button:active, .icon-button:active { transform: scale(.97); }
+.button-navy:hover { transform: translateY(-1px); }
+[dir="rtl"] .newsletter, [dir="rtl"] .collection-page .collection-banner { text-align:right; }
+[dir="rtl"] .product-flag { left:auto; right:13px; }
+[dir="rtl"] .heart-button { right:auto; left:10px; }
+[dir="rtl"] .collection-intro::after { background:linear-gradient(270deg,#BFDDF2 0 40%,#F1B8C8 40% 66%,#702638 66%); }
+[dir="rtl"] .footer::before { transform:scaleX(-1); }
+[dir="rtl"] .eyebrow, [dir="rtl"] .footer-links strong { letter-spacing:0; }
+@media (max-width: 767px) { .page-wrap::before { height:140px; } .product-swatches button { width:14px; height:14px; } }
+@media (prefers-reduced-motion: reduce) { .button:active, .icon-button:active, .button-navy:hover, .product-swatches button:hover { transform:none; } }
+
+/* The campaign catalog is photographed square: keep complete outfits in view. */
+.product-image-wrap { aspect-ratio:1; }
+.alpine-look-image { height:auto; aspect-ratio:1; }
+.detail-gallery { grid-template-rows:auto; align-content:start; align-self:start; }
+.detail-gallery>img { aspect-ratio:1; height:auto; object-fit:contain; background:var(--frost); }
+.gallery-thumb img { aspect-ratio:1; object-fit:contain; }
+.dark .subtotal-row strong,.dark .cart-line strong { color:#F1B8C8; }
+[dir=rtl] .alpine-hero .hero-copy h1 { letter-spacing:0; }
+@media (max-width:700px) {
+  .product-image-wrap { aspect-ratio:auto; }
+  .product-image-link { height:auto; aspect-ratio:1; position:relative; overflow:hidden; }
+  .product-image-link img { position:absolute; inset:0; }
+  .product-image-link .product-alt-image { display:none; }
+  .quick-button { position:static; width:100%; transform:none; }
+  .collection-page .collection-banner-unisex { background-position:center 12%; }
+}
