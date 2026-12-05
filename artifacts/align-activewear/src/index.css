@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -79,10 +79,10 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: 42 26% 96%;
+  --background: 205 38% 98%;
   --foreground: 215 49% 16%;
   --border: 214 22% 85%;
-  --card: 42 26% 98%;
+  --card: 205 36% 99%;
   --card-foreground: 215 49% 16%;
   --card-border: 214 22% 85%;
   --sidebar: 42 26% 96%;
@@ -100,7 +100,7 @@
   --primary-foreground: 42 26% 96%;
   --secondary: 204 63% 85%;
   --secondary-foreground: 215 49% 16%;
-  --muted: 40 16% 91%;
+  --muted: 204 30% 94%;
   --muted-foreground: 215 15% 43%;
   --accent: 204 63% 85%;
   --accent-foreground: 215 49% 16%;
@@ -114,7 +114,7 @@
   --chart-4: 37 34% 66%;
   --chart-5: 164 21% 53%;
   --app-font-sans: 'DM Sans', sans-serif;
-  --app-font-serif: 'Manrope', sans-serif;
+  --app-font-serif: 'Outfit', sans-serif;
   --app-font-mono: 'DM Sans', monospace;
   --radius: 0.5rem; /* 8px */
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
@@ -532,6 +532,155 @@ button { cursor: pointer; }
 .about-details summary { display:flex; align-items:center; justify-content:space-between; list-style:none; cursor:pointer; font:500 16px var(--app-font-serif); }
 .about-details summary::-webkit-details-marker { display:none; }
 .about-details p { max-width:650px; font-size:11px; opacity:.7; line-height:1.8; }
+
+/* Alpine Edit: campaign-first winter editorial, carried through every storefront surface. */
+:root {
+  --navy: #14243D;
+  --blue: #BFDDF2;
+  --burgundy: #702638;
+  --ivory: #F6F8F9;
+  --line: rgba(20,36,61,.14);
+  --blue-wash: rgba(191,221,242,.25);
+  --burgundy-wash: rgba(112,38,56,.045);
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-serif: 'Outfit', sans-serif;
+}
+.dark {
+  --navy: #e8eff5;
+  --ivory: #14243D;
+  --line: rgba(230,238,246,.18);
+  --blue-wash: rgba(191,221,242,.1);
+  --burgundy-wash: rgba(112,38,56,.16);
+}
+html { scroll-padding-top: 82px; }
+.app-frame { background:hsl(var(--background)); }
+.announcement { background:#d9ebf5; box-shadow:inset 0 -1px 0 rgba(112,38,56,.55); }
+.site-header { background:hsl(var(--background) / .96); }
+.wordmark { font-family:var(--app-font-serif); letter-spacing:.25em; font-weight:700; }
+.editorial { font-family:var(--app-font-serif); font-weight:500; }
+.hero.alpine-hero {
+  height:min(760px,calc(100svh - 105px));
+  min-height:590px;
+  background:#e7f0f5;
+  color:#14243D;
+}
+.hero-picture { position:absolute; inset:0; display:block; }
+.hero-picture .hero-image { object-fit:cover; object-position:center 46%; }
+.alpine-hero .hero-shade { background:linear-gradient(90deg,rgba(238,246,250,.2),transparent 49%); }
+.alpine-hero .hero-copy {
+  left:clamp(28px,8.7vw,136px);
+  top:49%;
+  max-width:460px;
+  color:#14243D;
+}
+.alpine-hero .eyebrow { color:#702638; }
+.alpine-hero .hero-copy h1 {
+  max-width:440px;
+  margin:0 0 27px;
+  color:#14243D;
+  font-size:clamp(64px,8.4vw,112px);
+  line-height:.92;
+  letter-spacing:-.065em;
+  font-weight:500;
+}
+.alpine-hero .button-navy { min-width:165px; padding:15px 19px; }
+.alpine-hero .hero-caption,.alpine-hero .hero-index { color:#14243D; }
+.alpine-hero .hero-caption { left:clamp(28px,4.5vw,70px); }
+.alpine-look-section { padding-top:58px; padding-bottom:82px; background:hsl(var(--background)); }
+.alpine-look-section .section-head { align-items:end; margin-bottom:27px; }
+.alpine-look-section .section-head h2 { font-size:clamp(35px,4vw,53px); }
+.alpine-look-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,28px); }
+.alpine-look-card { min-width:0; }
+.alpine-look-image { height:clamp(330px,40vw,520px); display:block; position:relative; overflow:hidden; background:#e7eef2; }
+.alpine-look-image::after { content:""; position:absolute; inset:65% 0 0; background:linear-gradient(0deg,rgba(20,36,61,.42),transparent); opacity:.65; }
+.alpine-look-image img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 32%; transition:transform .65s cubic-bezier(.2,.7,.2,1); }
+.alpine-look-card:hover .alpine-look-image img { transform:scale(1.035); }
+.alpine-look-image>span { position:absolute; z-index:1; left:15px; bottom:15px; color:white; font-size:8px; letter-spacing:.16em; }
+.alpine-look-meta { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-top:14px; }
+.alpine-look-meta>a { display:flex; flex-direction:column; gap:5px; font-size:12px; }
+.alpine-look-meta>a span { color:#66788b; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+.alpine-look-meta>b { color:#702638; font-size:11px; white-space:nowrap; }
+.dark .alpine-look-meta>b { color:#BFDDF2; }
+.alpine-card-actions { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
+.alpine-card-actions a,.alpine-card-actions button { display:inline-flex; align-items:center; gap:7px; padding:4px 0; border:0; background:none; color:inherit; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+.alpine-card-actions button { color:#702638; }
+.dark .alpine-card-actions button { color:#BFDDF2; }
+.alpine-card-actions a:hover,.alpine-card-actions button:hover { opacity:.65; }
+.alpine-mens-campaign { display:grid; grid-template-columns:1.13fr .87fr; min-height:600px; background:#e8f1f5; color:#14243D; }
+.alpine-mens-photo { min-height:600px; overflow:hidden; position:relative; }
+.alpine-mens-photo img { width:100%; height:100%; min-height:600px; position:absolute; inset:0; object-fit:cover; object-position:center 42%; }
+.alpine-mens-photo>span { position:absolute; left:24px; bottom:21px; color:#fff; font-size:8px; letter-spacing:.17em; }
+.alpine-mens-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:clamp(35px,7vw,98px); }
+.alpine-mens-copy .eyebrow { margin-bottom:17px; }
+.alpine-mens-copy h2 { margin:0 0 19px; max-width:470px; font-size:clamp(43px,5.3vw,70px); line-height:.96; letter-spacing:-.055em; }
+.alpine-mens-copy>p:not(.eyebrow) { max-width:395px; margin:0 0 25px; color:#536477; font-size:12px; line-height:1.8; }
+.alpine-mens-copy .button { margin-bottom:33px; }
+.fabric-detail { width:min(100%,360px); display:grid; grid-template-columns:98px 1fr; gap:13px; align-items:center; border-top:1px solid rgba(20,36,61,.18); padding-top:13px; }
+.fabric-detail img { width:98px; height:66px; object-fit:cover; }
+.fabric-detail span { font-size:9px; letter-spacing:.04em; color:#536477; }
+.dark .alpine-mens-campaign { background:#1b3049; color:#f1f5f7; }
+.dark .alpine-mens-copy>p:not(.eyebrow),.dark .fabric-detail span { color:#c0ccd5; }
+.dark .fabric-detail { border-color:rgba(230,238,246,.2); }
+.bestseller-section { background:linear-gradient(115deg,var(--blue-wash),transparent 66%,var(--burgundy-wash)),hsl(var(--muted) / .34); }
+.color-section { background:linear-gradient(180deg,var(--blue-wash),transparent 82%); }
+.collection-page .collection-banner { background-color:#263d56; }
+.color-choice.active { border-color:#8fb8d2; background:rgba(191,221,242,.44); }
+.color-choice.active svg { color:#702638; }
+.product-flag { background:#d9ebf5; }
+.button-navy { background:#14243D; color:#f6f8f9; }
+.dark .button-navy { background:#BFDDF2; color:#14243D; }
+.dark .product-image-wrap,.dark .alpine-look-image { background:#243b56; }
+.toast-message { background:#14243D; }
+.detail-colors .color-swatch[aria-label="Soft Ivory"] { box-shadow:inset 0 0 0 1px rgba(20,36,61,.15); }
+@media (max-width:767px) {
+  .hero.alpine-hero { height:calc(100svh - 89px); min-height:580px; max-height:790px; }
+  .alpine-hero .hero-picture .hero-image { object-position:center 42%; }
+  .alpine-hero .hero-shade { background:linear-gradient(0deg,rgba(232,241,246,.18),transparent 65%); }
+  .alpine-hero .hero-copy { left:22px; right:auto; top:auto; bottom:88px; max-width:275px; }
+  .alpine-hero .hero-copy h1 { max-width:260px; font-size:clamp(53px,14vw,73px); margin-bottom:20px; }
+  .alpine-hero .hero-copy .eyebrow { font-size:8px; }
+  .alpine-look-grid { grid-template-columns:1fr; gap:18px; }
+  .alpine-look-card { display:grid; grid-template-columns:minmax(118px,36%) 1fr; grid-template-rows:1fr auto; align-items:center; gap:0 15px; }
+  .alpine-look-image { grid-column:1; grid-row:1 / span 2; aspect-ratio:.76; height:auto; }
+  .alpine-look-meta { grid-column:2; grid-row:1; display:block; align-self:end; margin:0 0 12px; }
+  .alpine-look-meta>a { font-size:12px; }
+  .alpine-look-meta>b { display:block; margin-top:8px; }
+  .alpine-card-actions { grid-column:2; grid-row:2; align-self:start; gap:10px; }
+  .alpine-card-actions a,.alpine-card-actions button { font-size:8px; }
+  .alpine-mens-campaign { grid-template-columns:1fr; }
+  .alpine-mens-photo,.alpine-mens-photo img { min-height:450px; }
+}
+@media (max-width:700px) {
+  .hero.alpine-hero { height:calc(100svh - 89px); min-height:580px; max-height:790px; }
+  .alpine-hero .hero-picture .hero-image { object-position:center 42%; }
+  .alpine-hero .hero-shade { background:linear-gradient(0deg,rgba(232,241,246,.18),transparent 65%); }
+  .alpine-hero .hero-copy { left:22px; right:auto; top:auto; bottom:88px; max-width:275px; }
+  .alpine-hero .hero-copy h1 { max-width:260px; font-size:clamp(53px,14vw,73px); margin-bottom:20px; }
+  .alpine-hero .hero-copy .eyebrow { font-size:8px; }
+  .alpine-hero .hero-caption { left:22px; color:#14243D; }
+  .alpine-hero .hero-index { right:20px; color:#14243D; }
+  .alpine-look-section { padding:45px 17px 54px; }
+  .alpine-look-section .section-head { align-items:flex-end; }
+  .alpine-look-section .section-head h2 { font-size:34px; }
+  .alpine-look-grid { gap:10px; }
+  .alpine-look-image { height:auto; aspect-ratio:.7; }
+  .alpine-look-image>span { left:8px; bottom:8px; font-size:6px; }
+  .alpine-look-meta { display:block; margin-top:9px; }
+  .alpine-look-meta>a { font-size:9px; gap:4px; }
+  .alpine-look-meta>a span { font-size:7px; }
+  .alpine-look-meta>b { display:block; margin-top:5px; font-size:9px; }
+  .alpine-card-actions { margin-top:8px; padding-top:7px; }
+  .alpine-card-actions a,.alpine-card-actions button { gap:3px; font-size:7px; letter-spacing:.03em; }
+  .alpine-mens-campaign { grid-template-columns:1fr; }
+  .alpine-mens-photo,.alpine-mens-photo img { min-height:450px; }
+  .alpine-mens-copy { padding:48px 25px 54px; }
+  .alpine-mens-copy h2 { font-size:48px; }
+  .alpine-mens-copy .button { margin-bottom:25px; }
+  .fabric-detail { width:100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alpine-look-image img { transition:none!important; }
+}
 
 @media (max-width: 950px) {
   .site-header { grid-template-columns:100px 1fr 200px; padding:0 22px; }
