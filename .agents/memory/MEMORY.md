@@ -1,1 +1,2 @@
 - [ALIGN brand direction](align-brand-direction.md) — Alpine campaign styling, exact shoppable outfits, and KWD pricing expectations.
+- [New winter storefront direction](winter-store-direction.md) — Separate fresh ALIGN winter store; cream/forest palette, editorial serif, ski clothing and equipment.

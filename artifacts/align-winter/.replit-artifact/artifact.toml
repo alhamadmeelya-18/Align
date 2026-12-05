@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/align-winter/"
+title = "ALIGN — Winter Atelier"
+description = "A new premium winter activewear and alpine lifestyle store with women, men, ski apparel and equipment collections, persistent shopping bag and wishlist, history-aware browsing, and a no-payment checkout."
+version = "1.0.0"
+id = "artifacts/align-winter"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/align-winter/" ]
+localPort = 25402
+
+[services.development]
+run = "pnpm --filter @workspace/align-winter run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/align-winter", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/align-winter/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25402"
+BASE_PATH = "/align-winter/"
