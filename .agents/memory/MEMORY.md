@@ -1,0 +1,1 @@
+- [ALIGN brand direction](align-brand-direction.md) — Alpine campaign styling, exact shoppable outfits, and KWD pricing expectations.
