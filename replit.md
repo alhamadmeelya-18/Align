@@ -9,6 +9,7 @@ ALIGN is a bilingual English/Arabic activewear storefront with a separate winter
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- Required env for the API server: `DATABASE_URL`
 - Required env for the activewear web app: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
 - The publishable Supabase key is intentionally public and protected by RLS. Never put a Supabase service-role key in browser code.
 
