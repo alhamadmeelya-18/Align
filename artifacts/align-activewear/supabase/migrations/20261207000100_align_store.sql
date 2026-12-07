@@ -78,8 +78,9 @@ create table if not exists public.customer_profiles (
 );
 
 create table if not exists public.align_staff (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
   role text not null check (role in ('catalog_admin','inventory_manager')),
+  primary key (user_id, role),
   created_at timestamptz not null default now()
 );
 

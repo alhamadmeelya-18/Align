@@ -1,6 +1,6 @@
-# [Project name]
+# ALIGN
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+ALIGN is a bilingual English/Arabic activewear storefront with a separate winter-campaign storefront.
 
 ## Run & Operate
 
@@ -9,7 +9,8 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env for the activewear web app: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
+- The publishable Supabase key is intentionally public and protected by RLS. Never put a Supabase service-role key in browser code.
 
 ## Stack
 
@@ -22,23 +23,34 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/align-activewear/` — existing English/Arabic activewear storefront and its Supabase client.
+- `artifacts/align-activewear/supabase/migrations/` — additive catalog, customer, shopping, inventory, staff, and order migrations.
+- `artifacts/align-activewear/src/lib/storefront-api.ts` — catalog reads, customer cart/wishlist persistence, and order RPC calls.
+- `artifacts/align-activewear/src/lib/supabase.ts` — browser client; uses only the publishable key.
+- `artifacts/align-winter/` — separate winter storefront artifact; do not treat it as the activewear app.
+- `artifacts/align-activewear/supabase/STAFF_SETUP.md` — owner-only instructions for assigning staff roles.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Supabase Auth and RLS own customer identity and private shopping data; the browser never receives a service-role credential.
+- Product prices and selected size/color are read from Supabase variants. Order totals are recalculated in Postgres and inventory is locked and decremented in one transaction.
+- Orders remain `pending_payment` and unpaid until a payment provider is connected.
+- Catalog administrators and inventory managers have separate RLS roles; seed inventory stays at zero until real stock counts are supplied.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Browse the English/Arabic alpine activewear catalog, search/filter products, choose color and size, sign up/sign in, keep a customer-owned bag and wishlist, and save orders with pending-payment status.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Preserve the storefront’s existing design and bilingual/RTL behavior while wiring it to the backend.
+- Keep existing product prices unchanged; they are displayed as KWD amounts.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Supabase Auth confirmation links require the active development and production origins to be allowed in the Supabase Auth URL settings.
+- Inventory counts are deliberately initialized to zero; add real counts before accepting customer orders.
+- First staff accounts must be added by a project owner; application users cannot grant themselves staff roles.
 
 ## Pointers
 
