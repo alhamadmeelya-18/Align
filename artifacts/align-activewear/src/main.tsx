@@ -32,6 +32,7 @@ function StartupFailure({ missingSupabaseConfig }: { missingSupabaseConfig: bool
   );
 }
 
+// Vite injects these at build time, so check before importing modules that initialize Supabase.
 const missingSupabaseConfig =
   !import.meta.env.VITE_SUPABASE_URL ||
   !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
