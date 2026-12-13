@@ -1,4 +1,5 @@
 {
+  "framework": "vite",
   "buildCommand": "pnpm --filter @workspace/align-activewear run build",
   "outputDirectory": "artifacts/align-activewear/dist/public",
   "rewrites": [
